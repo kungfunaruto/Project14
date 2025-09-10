@@ -1,0 +1,179 @@
+<!-- navbar.css -->
+
+<style>
+/* Navbar */
+    nav {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        background-color: #FFA500;
+        padding: 0.8rem 2rem;
+        position: relative;
+    }
+    .nav-logo { font-weight: 600; font-size: 1.5rem; color: #fff; text-decoration: none; }
+
+    /* Menu desktop */
+    .nav-menu {
+        display: flex;
+        gap: 2rem;
+        list-style: none;
+    }
+    .nav-menu li { cursor: pointer; }
+    .nav-menu li a { color: #fff; text-decoration: none; font-weight: 500; transition: color 0.3s; }
+    .nav-menu li a:hover { color: #FF8C00; }
+
+    .nav-signin a { color: #fff; font-weight: 600; text-decoration: none; transition: color 0.3s; }
+    .nav-signin a:hover { color: #FF8C00; }
+
+    /* Hamburger */
+    .hamburger {
+        display: none;
+        flex-direction: column;
+        cursor: pointer;
+        gap: 5px;
+    }
+    .hamburger div {
+        width: 25px;
+        height: 3px;
+        background-color: #fff;
+        transition: 0.3s;
+    }
+
+    /* Mobile menu */
+    .mobile-menu {
+        display: none;
+        flex-direction: column;
+        background-color: #FFA500;
+        position: absolute;
+        top: 100%;
+        left: 0;
+        width: 100%;
+        padding: 1rem 0;
+        z-index: 9999;
+    }
+    .mobile-menu li { padding: 0.8rem 2rem; }
+    .mobile-menu li a { color: #fff; text-decoration: none; font-weight: 500; }
+
+    @media (max-width: 700px) {
+        .nav-menu, .nav-signin { display: none; }
+        .hamburger { display: flex; }
+    }
+
+
+
+    /* login */
+    /* Desktop Profile Dropdown */
+    .profile-dropdown {
+      position: relative;
+      display: inline-block;
+    }
+
+    .profile-dropdown-btn {
+      cursor: pointer;
+      padding: 0.5rem 2rem;
+      background: linear-gradient(135deg, #ff6200, #ff6500);
+      color: #fff;
+      border-radius: 8px;
+      font-weight: 600;
+      transition: background 0.7s;
+    }
+
+    .profile-dropdown-btn:hover {
+      background: linear-gradient(135deg, #ff6500, #ff6200);
+    }
+
+    .profile-dropdown-content {
+      display: none;
+      position: absolute;
+      top: 130%;
+      right: 0;
+      background: #fff;
+      color: #333;
+      min-width: 160px;
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      overflow: hidden;
+      z-index: 1000;
+      transition: all 0.3s ease;
+    }
+
+    .profile-dropdown-content a {
+      display: block;
+      padding: 0.6rem 1rem;
+      color: #FF8C00;
+      text-decoration: none;
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .profile-dropdown-content a:hover {
+      background: #FFE8CC;
+    }
+
+    .profile-dropdown:hover .profile-dropdown-content {
+      display: block;
+    }
+
+    /* Mobile Profile Dropdown */
+    .profile-dropdown-mobile {
+      position: relative;
+      padding: 0.8rem 0rem; /* ชิดซ้ายเท่ากับเมนูหลัก */
+      cursor: pointer;
+      font-weight: 600;
+      color: #fff;
+    }
+
+    .profile-dropdown-content-mobile {
+      display: none;
+      flex-direction: column;
+      background: #fff;  /* ขาวเหมือน Desktop */
+      border-radius: 12px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+      margin-top: 0.5rem;
+      overflow: hidden;
+      z-index: 1000;
+    }
+
+    .profile-dropdown-content-mobile a {
+      padding: 0.6rem 2rem; /* ชิดซ้ายเท่ากับเมนูหลัก */
+      text-decoration: none;
+      color: #FF8C00 !important;  /* สีส้มเด่น */
+      font-weight: 500;
+      transition: background 0.2s;
+    }
+
+    .profile-dropdown-content-mobile a:hover {
+      background: #FFE8CC; /* hover สีอ่อนสวย */
+    }
+
+    .profile-dropdown-mobile:hover .profile-dropdown-content-mobile {
+      display: flex;
+    }
+
+</style>
+
+<!-- navbar.html -->
+
+<nav>
+  <a href="index.html" class="nav-logo">A-Math</a>
+  <ul class="nav-menu">
+    <li><a href="play.html">Play</a></li>
+    <li><a href="study.html">Study</a></li>
+    <li><a href="rules.html">Rules</a></li>
+    <li><a href="member.html">Member</a></li>
+  </ul>
+  <div class="nav-signin" id="auth-desktop">
+    <a href="login.html">Log In</a>
+  </div>
+  <div class="hamburger" id="hamburger">
+    <div></div><div></div><div></div>
+  </div>
+  <ul class="mobile-menu" id="mobile-menu">
+    <li><a href="play.html">Play</a></li>
+    <li><a href="study.html">Study</a></li>
+    <li><a href="rules.html">Rules</a></li>
+    <li><a href="member.html">Member</a></li>
+    <li id="auth-mobile"><a href="login.html" >Log In</a></li>
+  </ul>
+</nav>
+

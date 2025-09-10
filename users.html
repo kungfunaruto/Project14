@@ -1,0 +1,390 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {overflow: auto;}
+    h1 { color: #FF8C00; margin: 1rem; margin-left: 2rem; }
+    table { width: 90%; margin-left: 2rem; margin-right: 1.5rem; border-collapse: collapse; background: #fff; border-radius: 12px; overflow: hidden; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+    th, td { padding: 0.8rem; text-align: left; border-bottom: 1px solid #FFD580; }
+    th { background-color: #FFA500; color: #fff; cursor: pointer;}
+    tr:hover { background-color: #FFF3E0; }
+    input { width: 100%; padding: 0.3rem; border-radius: 6px; border: 1px solid #FFD580; }
+    button { padding: 0.5rem 1rem; border: none; border-radius: 8px; background-color: #FF8C00; color: #fff; cursor: pointer; transition: 0.3s; }
+    button:hover { background-color: #FFA500; }
+    /* Popup Style */
+    .modal {
+    display: none; 
+    position: fixed; 
+    z-index: 1000; 
+    left: 0; top: 0; width: 100%; height: 100%; 
+    background: rgba(0,0,0,0.6); 
+    justify-content: center; align-items: center;
+    }
+    .modal-content {
+    background: #fff;
+    padding: 1.5rem;
+    border-radius: 12px;
+    width: 350px;
+    box-shadow: 0 5px 15px rgba(0,0,0,0.3);
+    animation: fadeIn 0.3s ease;
+    }
+    .modal-content h2 { margin-top: 0; color: #FF8C00; }
+    .modal-content label { display: block; margin-top: 0.8rem; font-weight: bold; }
+    .modal-content input, .modal-content select {
+    width: 100%; padding: 0.4rem; margin-top: 0.3rem;
+    border: 1px solid #FFD580; border-radius: 6px;
+    }
+    .modal-buttons {
+    display: flex; justify-content: space-between; margin-top: 1rem;
+    }
+    .modal-buttons button {
+    flex: 1; margin: 0 0.3rem; padding: 0.5rem;
+    border: none; border-radius: 8px; cursor: pointer;
+    }
+    #saveBtn { background: #28a745; color: #fff; }
+    #cancelBtn { background: #dc3545; color: #fff; }
+    #saveBtn:hover { background: #218838; }
+    #cancelBtn:hover { background: #c82333; }
+
+    @keyframes fadeIn { from {opacity:0; transform:scale(0.9);} to {opacity:1; transform:scale(1);} }
+    @media (max-width: 980px) {
+    /* ซ่อนคอลัมน์ Email, Member, Rating */
+        #users-table th:nth-child(5),
+        #users-table td:nth-child(5){
+            display: none;
+        }
+
+        /* ปรับความกว้างของตารางและคอลัมน์ที่เหลือ */
+        #users-table {
+            width: 100%;
+        }
+    }
+
+    @media (max-width: 650px) {
+    /* ซ่อนคอลัมน์ Email, Member, Rating */
+        #users-table th:nth-child(3),
+        #users-table td:nth-child(3){
+            display: none;
+        }
+
+        /* ปรับความกว้างของตารางและคอลัมน์ที่เหลือ */
+        #users-table {
+            width: 100%;
+        }
+    }
+    @media (max-width: 500px) {
+    /* ซ่อนคอลัมน์ Email, Member, Rating */
+        #users-table th:nth-child(4),
+        #users-table td:nth-child(4){
+            display: none;
+        }
+
+        /* ปรับความกว้างของตารางและคอลัมน์ที่เหลือ */
+        #users-table {
+            width: 100%;
+        }
+    }
+    </style>
+   
+</head>
+<body>
+    <!-- nav -->
+    <div id="navbar-container"></div>
+
+   
+    <h1>Users Management</h1>
+
+    <div style="margin: 1rem 2rem;">
+    <input type="text" id="searchInput" placeholder="Search for Username or Email..." 
+           style="padding:0.5rem; width:300px; border:1px solid #FFD580; border-radius:6px;">
+    </div>
+
+    <table id="users-table">
+    <thead>
+        <tr>
+            <th onclick="sortTable(0)" style="width:50px;">ID</th>
+            <th onclick="sortTable(1)" style="width:150px;">Username </th>
+            <th onclick="sortTable(2)" style="width:200px;">Email</th>
+            <th onclick="sortTable(3)" style="width:100px;">Member </th>
+            <th onclick="sortTable(4)" style="width:80px;">Rating</th>
+            <th style="width:150px;">Actions</th>
+        </tr>
+    </thead>
+
+    <tbody id="user-table-body">
+        <!-- ข้อมูลผู้ใช้จะถูกเติมด้วย JS -->
+    </tbody>
+        <div id="editModal" class="modal">
+            <div class="modal-content">
+                <h2>Edit user</h2>
+                <form id="editForm">
+                <label>Username</label>
+                <input type="text" id="editUsername" name="username" required>
+
+                <label>Email</label>
+                <input type="email" id="editEmail" name="email" required>
+
+                <label>Rating</label>
+                <input type="number" id="editRating" name="rating" required>
+
+                <label>Member</label>
+                <select id="editMember" name="member">
+                    <option value="Standard">Standard</option>
+                    <option value="Pro">Pro</option>
+                    <option value="Premium">Premium</option>
+                    <option value="Admin">Admin</option>
+                </select>
+
+                <div class="modal-buttons">
+                    <button type="button" id="saveBtn" onclick="saveEdit()">Save</button>
+                    <button type="button" id="cancelBtn" onclick="closeEditModal()">Cancel</button>
+                </div>
+                </form>
+            </div>
+        </div>
+        
+    </table>
+
+    <div style="margin:1rem 2rem;">
+        <button id="prevPage">Previous</button>
+        <span id="pageInfo"></span>
+        <button id="nextPage">Next</button>
+    </div>
+
+
+    <script>
+        document.addEventListener("DOMContentLoaded", () => {
+        const isLoggedIn = localStorage.getItem("isLoggedIn");
+        const member = localStorage.getItem("member");
+        if (isLoggedIn !== "true" || member !== "admin") {
+            // ถ้าไม่ได้ล็อกอิน -> เด้งไปหน้า login
+            alert("You do not have access rights");
+            window.location.href = "index.html";
+        }
+        });
+    </script>
+
+    <!-- table -->
+    <script>
+        let currentPage = 1;
+        const rowsPerPage = 50;
+        let allUsers = []; // เก็บข้อมูลผู้ใช้ทั้งหมด
+        let currentUserId = null;
+
+
+        async function loadUsers() {
+            try {
+                const res = await fetch("users.php");
+                allUsers = await res.json(); // เก็บไว้ในตัวแปร global
+                renderTable();
+            } catch (err) {
+                console.error("Error loading users:", err);
+            }
+        }
+
+        function renderTable() {
+            const tbody = document.getElementById("user-table-body");
+            if(!tbody) return;
+
+            tbody.innerHTML = "";
+
+            const start = (currentPage - 1) * rowsPerPage;
+            const end = start + rowsPerPage;
+            const usersToShow = allUsers.slice(start, end);
+
+            usersToShow.forEach(user => {
+                const tr = document.createElement("tr");
+                tr.innerHTML = `
+                    <td>${user.id}</td>
+                    <td>${user.username}</td>
+                    <td>${user.email}</td>
+                    <td>${user.member}</td>
+                    <td>${user.rating}</td>
+                    <td>
+                        <button onclick="editUser(${user.id}, '${user.username.replace(/'/g,"\\'")}', '${user.email.replace(/'/g,"\\'")}', '${user.member}', ${user.rating})">
+                            Edit
+                        </button>
+                        <button onclick="deleteUser(${user.id})">Delete</button>
+                    </td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            // อัปเดตข้อมูลหน้า
+            document.getElementById("pageInfo").textContent = `Page ${currentPage} of ${Math.ceil(allUsers.length / rowsPerPage)}`;
+        }
+
+        // ปุ่ม Previous / Next
+        document.getElementById("prevPage").addEventListener("click", () => {
+            if(currentPage > 1){
+                currentPage--;
+                renderTable();
+            }
+        });
+        document.getElementById("nextPage").addEventListener("click", () => {
+            if(currentPage < Math.ceil(allUsers.length / rowsPerPage)){
+                currentPage++;
+                renderTable();
+            }
+        });
+
+        // โหลดข้อมูลเมื่อ DOM พร้อม
+        document.addEventListener("DOMContentLoaded", () => {
+            loadUsers();
+        });
+        
+        
+        function editUser(id, username, email, member, rating) {
+            currentUserId = id;
+
+            document.getElementById("editUsername").value = username;
+            document.getElementById("editEmail").value = email;
+            document.getElementById("editRating").value = rating;
+
+            const memberSelect = document.getElementById("editMember");
+            const options = ["Standard", "Pro", "Premium", "Admin"];
+            memberSelect.innerHTML = ""; // ล้าง option เก่า
+
+            options.forEach(opt => {
+                const optionEl = document.createElement("option");
+                optionEl.value = opt;
+                optionEl.textContent = opt;
+                if (opt.toLowerCase() === member.trim().toLowerCase()) { 
+                    optionEl.selected = true; // ตั้ง default ตาม member
+                }
+                memberSelect.appendChild(optionEl);
+            });
+
+            // แสดง modal
+            document.getElementById("editModal").style.display = "flex";
+        }
+
+        function closeEditModal() {
+            document.getElementById("editModal").style.display = "none";
+        }
+
+        async function saveEdit() {
+            const id = currentUserId;
+            const username = document.getElementById("editUsername").value;
+            const email = document.getElementById("editEmail").value;
+            const rating = document.getElementById("editRating").value;
+            const member = document.getElementById("editMember").value;
+
+            if (!confirm("คุณต้องการบันทึกการเปลี่ยนแปลงหรือไม่?")) return;
+
+            const res = await fetch("users_edit.php", {
+                method: "POST",
+                headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                body: `id=${id}&username=${encodeURIComponent(username)}&email=${encodeURIComponent(email)}&rating=${encodeURIComponent(rating)}&member=${encodeURIComponent(member)}`
+            });
+
+            const result = await res.json();
+            if (result.status === "success") {
+                alert("บันทึกข้อมูลเรียบร้อยแล้ว ✅");
+                closeEditModal();
+                loadUsers();
+            } else {
+                alert("เกิดข้อผิดพลาด: " + result.message);
+            }
+        }
+
+        async function deleteUser(id) {
+            if (confirm("คุณแน่ใจว่าต้องการลบผู้ใช้นี้?")) {
+                try {
+                    const res = await fetch("users_delete.php", {
+                        method: "POST",
+                        headers: { "Content-Type": "application/x-www-form-urlencoded" },
+                        body: "id=" + encodeURIComponent(id)
+                    });
+
+                    const result = await res.json();
+
+                    if (result.status === "success") {
+                        alert(result.message);
+                        loadUsers(); // โหลดตารางใหม่
+                    } else {
+                        alert("ไม่สามารถลบได้: " + result.message);
+                    }
+                } catch (err) {
+                    console.error("Error deleting user:", err);
+                }
+            }
+        }
+
+
+
+        let sortDirections = []; // เก็บทิศทางการเรียงของแต่ละคอลัมน์
+
+        function sortTable(colIndex) {
+            const tbody = document.getElementById("user-table-body");
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+
+            // ตั้งค่า default direction
+            if (sortDirections[colIndex] === undefined) sortDirections[colIndex] = true; // true = ascending
+
+            // แยก numeric และ text
+            const isNumeric = colIndex === 0 || colIndex === 4; // ID และ Rating เป็นตัวเลข
+
+            rows.sort((a, b) => {
+                let valA = a.cells[colIndex].textContent.trim();
+                let valB = b.cells[colIndex].textContent.trim();
+
+                if (isNumeric) {
+                    valA = parseFloat(valA) || 0;
+                    valB = parseFloat(valB) || 0;
+                } else {
+                    valA = valA.toLowerCase();
+                    valB = valB.toLowerCase();
+                }
+
+                if(valA < valB) return sortDirections[colIndex] ? -1 : 1;
+                if(valA > valB) return sortDirections[colIndex] ? 1 : -1;
+                return 0;
+            });
+
+            // สลับทิศทางสำหรับคลิกครั้งต่อไป
+            sortDirections[colIndex] = !sortDirections[colIndex];
+
+            // แสดงผลลัพธ์
+            tbody.innerHTML = "";
+            rows.forEach(row => tbody.appendChild(row));
+        }
+        // ฟังก์ชันค้นหา
+
+        function searchUser() {
+            const input = document.getElementById("searchInput").value.trim().toLowerCase();
+            const tbody = document.getElementById("user-table-body");
+            const rows = Array.from(tbody.querySelectorAll("tr"));
+
+            rows.forEach(row => {
+                row.style.backgroundColor = ""; // รีเซ็ต highlight ก่อนทุกครั้ง
+                const username = row.cells[1].textContent.toLowerCase();
+                const email = row.cells[2].textContent.toLowerCase();
+
+                if(input && (username.includes(input) || email.includes(input))) {
+                    row.scrollIntoView({behavior: "smooth", block: "center"});
+                    row.style.backgroundColor = "#FFFF99"; // ไฮไลต์สีเหลือง
+                }
+            });
+        }
+
+        
+        // เรียก searchUser ทุกครั้งที่มีการพิมพ์
+        document.getElementById("searchInput").addEventListener("input", searchUser);
+        
+
+        
+    </script>
+
+
+
+    <!-- nav -->
+    <script src="navbar.js"></script>
+
+</body>
+</html>

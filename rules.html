@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- style rules page -->
+  <style>
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr; /* ซ้าย-กลาง-ขวา */
+      height: 100vh; /* ให้สูงเต็มจอ */
+    }
+
+    .section {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto; /* ให้ข้างใน scroll ได้ */
+      padding: 2rem;
+    }
+
+    /* สีพื้นหลังแต่ละโซน */
+    #section1 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+    #section2 { background: #FFE8CC; }
+    #section3 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    h2 {
+      color: #FF8C00;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    p {
+      color: #333;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+   @media (max-width: 900px) {
+        .container {
+            grid-template-columns: 1fr; /* แสดงแถวเดียว */
+        }
+
+        #section1,
+        #section3 {
+            display: none; /* ซ่อน section ซ้ายและขวา */
+        }
+
+        #section2 {
+            height: auto; /* ให้สูงพอดีกับเนื้อหา */
+            padding: 1rem;
+        }
+    }
+  </style>
+</head>
+<body>
+    <!-- nav -->
+    <div id="navbar-container"></div>
+
+
+    <div class="container">
+        <!-- ซ้าย -->
+        <div id="section1" class="section">
+          <div class="card">
+              <h2>Section 1</h2>
+              <p>พื้นที่ว่างสำหรับ Banner หรือ Intro</p>
+          </div>
+        </div>
+
+        <!-- กลาง -->
+        <div id="section2" class="section">
+          <div class="card">
+              <h2>กติกา A-Math</h2>
+              <p>
+              1. ผู้เล่นผลัดกันวางตัวเลขและสัญลักษณ์บนกระดาน<br>
+              2. ต้องสร้างสมการที่ถูกต้องทุกครั้งที่วาง<br>
+              3. ใช้ตัวเบี้ยที่มีทั้งหมด 8 ตัวในแต่ละตา<br>
+              4. ได้คะแนนตามค่าของเบี้ยและโบนัสพิเศษ<br>
+              5. ... (เพิ่มกติกาได้เรื่อย ๆ)
+              
+              </p>
+          </div>
+          <div class="card">
+              <h2>ตัวอย่าง</h2>
+              <p>เช่น 3 + 5 = 8 หรือ 12 ÷ 4 = 3</p>
+          </div>
+        </div>
+
+        <!-- ขวา -->
+        <div id="section3" class="section">
+          <div class="card">
+              <h2>Friend</h2>
+              <p>
+                  Waranyu<br>
+                  WaranyuF.<br>
+                  Fueangphol<br>
+              </p>
+          </div>
+        </div>
+    </div>
+
+    <!-- nav -->
+    <script src="navbar.js"></script>
+
+</body>
+</html>

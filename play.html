@@ -1,0 +1,596 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    .container {
+      display: grid;
+      grid-template-columns: 1fr 3fr 1fr; /* ซ้าย-กลาง-ขวา */
+      height: 100vh; /* ให้สูงเต็มจอ */
+    }
+
+    .section {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto; /* ให้ข้างใน scroll ได้ */
+      padding: 2rem;
+    }
+
+    /* สีพื้นหลังแต่ละโซน */
+    #section1 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+    #section2 { background: #FFE8CC; }
+    #section3 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    h2 {
+      color: #FF8C00;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    p {
+      color: #333;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    /* Toolbar */
+    .toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin: 1rem auto;
+      padding: 0rem;
+    }
+    .toolbar .left, .toolbar .right {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+    }
+    #searchInput {
+      padding: 0.5rem;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      outline: none;
+    }
+    
+
+    /* ปุ่ม */
+    .btn {
+      padding: 0.6rem 1rem;
+      border: none;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.3s;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff8c00, #ff6500);
+      color: white;
+    }
+    .btn.primary:hover {
+      background: linear-gradient(135deg, #ff6500, #ff8c00);
+    }
+    .btn.secondary {
+      background: #fff;
+      border: 2px solid #ff8c00;
+      color: #ff8c00;
+    }
+    .btn.secondary:hover {
+      background: #ff8c00;
+      color: white;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, #ff8c00, #ff6500);
+      color: white;
+    }
+
+    /* Card ห้อง */
+    .room-card {
+      background: white;
+      border-radius: 16px;
+      padding: 1.2rem;
+      margin: 1rem 0;
+      margin-bottom: 2rem;
+      box-shadow: 0 8px 25px rgba(255, 140, 0, 0.25);
+      transition: transform 0.25s ease, box-shadow 0.25s ease;
+      width: 100%;
+    }
+    .room-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 12px 30px rgba(255, 100, 0, 0.35);
+    }
+    .room-card h4 {
+      margin-top: 0;
+      color: #ff6500;
+    }
+    .room-info {
+      display: flex;
+      justify-content: space-between;
+      margin: 6px 0;
+      font-size: 0.95rem;
+      color: #333;
+    }
+    /* popup */
+    .modal {
+      position: fixed;
+      top: 0; left: 0; right: 0; bottom: 0;
+      background: rgba(0,0,0,0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 9999;
+    }
+    /* popup เพิ่มความสวย */
+    .modal-content {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 16px;
+      width: 400px;
+      box-shadow: 0 8px 25px rgba(0,0,0,0.3);
+    }
+    .modal-content label {
+      display: block;
+      margin: 0.5rem 0;
+    }
+    .modal-content input[type="checkbox"] {
+      margin-right: 0.5rem;
+    }
+    .modal-content h3 {
+      margin-top: 0;
+      color: #ff8c00;
+      text-align: center;
+    }
+    /* Dropdown popup */
+    .modal-content select {
+      width: 100%;
+      padding: 0.6rem;
+      border-radius: 12px;
+      border: 2px solid #ff8c00;
+      font-size: 1rem;
+      font-weight: 600;
+      background: linear-gradient(135deg, #fff7f0, #ffe8cc);
+      outline: none;
+      transition: all 0.3s;
+    }
+    .modal-content select:hover,
+    .modal-content select:focus {
+      border-color: #ff6500;
+      box-shadow: 0 0 8px rgba(255, 100, 0, 0.5);
+    }
+    .close {
+      float: right;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    #minRating:hover, #maxRating:hover,
+    #minRating:focus, #maxRating:focus {
+      border-color: #ff6500;
+      box-shadow: 0 0 8px rgba(255,100,0,0.3);
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Responsive */
+   @media (max-width: 900px) {
+        .container {
+            grid-template-columns: 1fr; /* แสดงแถวเดียว */
+        }
+
+        #section1,
+        #section3 {
+            display: none; /* ซ่อน section ซ้ายและขวา */
+        }
+
+        #section2 {
+            height: auto; /* ให้สูงพอดีกับเนื้อหา */
+            padding: 1rem;
+        }
+    }
+    @media (max-width: 500px) {
+      .toolbar .right #searchInput,
+      .toolbar .right #searchRoomBtn {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- nav -->
+  <div id="navbar-container"></div>
+
+  <div class="container">
+      <!-- ซ้าย -->
+      <div id="section1" class="section">
+        <div class="card">
+            <h2>Section 1</h2>
+            <p>พื้นที่ว่างสำหรับ Banner หรือ Intro</p>
+        </div>
+      </div>
+
+      <!-- กลาง -->
+      <div id="section2" class="section">
+        <div class="card">
+          <h2 id="welcomeMsg"></h2>
+        </div>
+
+        <!-- ปุ่มจัดการห้อง -->
+        <div class="toolbar">
+          <div class="left">
+            <button class="btn primary" id="createRoomBtn">+ Create a room</button>
+          </div>
+          <div class="right">
+            <button class="btn secondary" id="filterBtn">Filter</button>
+            <input type="text" id="searchInput" placeholder="Room">
+            <button class="btn secondary" id="searchRoomBtn">Search</button>
+          </div>
+          <!-- ปุ่ม Tab -->
+          
+        </div>
+        <div class="tab-container" style="margin-top:1rem; margin-right:1rem; justify-content: start;" >
+            <button class="btn secondary tab-btn active" data-tab="join" style="margin-right:1rem;" >Join Room</button>
+            <button class="btn secondary tab-btn" data-tab="playing" style="margin-right:1rem;">Playing</button>
+        </div>
+        <!-- Container แยกชัดเจน -->
+        <div id="joinRoomContainer"></div>
+        <div id="playingRoomContainer" style="display:none;"></div>
+        <!-- พื้นที่แสดงห้อง -->
+        <div id="roomContainer"></div>
+
+
+        <!-- Filter Modal -->
+        <div id="filterModal" class="modal" style="display:none;">
+          <div class="modal-content">
+            <span id="closeFilterModal" class="close">&times;</span>
+            <h3>Filter ห้อง</h3>
+
+            <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:#ff8c00;">Mode</label>
+            <select id="filterMode">
+              <option value="">All</option>
+              <option value="Rank">Rank</option>
+              <option value="Unrank">Unrank</option>
+              <option value="Private">Private</option>
+            </select><br><br>
+
+            <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:#ff8c00;">Rating (Min - Max)</label>
+            <div style="display:flex; gap:4%;">
+              <input type="number" id="minRating" placeholder="Minimum" min="0"
+                    style="flex:1; padding:0.6rem; border-radius:12px; border:2px solid #ff8c00;
+                            background: linear-gradient(135deg, #fff7f0, #ffe8cc);
+                            font-weight:500; outline:none; box-shadow:0 2px 5px rgba(0,0,0,0.1); transition: all 0.3s;">
+              <input type="number" id="maxRating" placeholder="Maximum" min="0"
+                    style="flex:1; padding:0.6rem; border-radius:12px; border:2px solid #ff8c00;
+                            background: linear-gradient(135deg, #fff7f0, #ffe8cc);
+                            font-weight:500; outline:none; box-shadow:0 2px 5px rgba(0,0,0,0.1); transition: all 0.3s;">
+            </div>
+
+            <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:#ff8c00;">Time</label>
+            <select id="filterTime">
+              <option value="">All</option>
+              <option>22.00</option>
+              <option>15.00</option>
+              <option>12.00</option>
+              <option>08.00</option>
+              <option>05.00+10s</option>
+              <option>03.00+30s</option>
+            </select><br><br>
+
+            <button class="btn primary" id="applyFilterBtn">Apply Filter</button>
+          </div>
+        </div>
+
+        <!-- Popup สร้างห้อง -->
+        <div id="createRoomModal" class="modal" style="display:none;">
+          <div class="modal-content">
+            <span id="closeModal" class="close">&times;</span>
+            <h3>Create a room</h3>
+
+            <label>Time</label>
+            <select id="roomTime">
+              <option>22.00</option>
+              <option>15.00</option>
+              <option>12.00</option>
+              <option>08.00</option>
+              <option>05.00+10s</option>
+              <option>03.00+30s</option>
+            </select><br>
+
+            <label>Mode</label>
+            <select id="roomMode">
+              <option value="Rank">Rank</option>
+              <option value="Unrank">Unrank</option>
+              <option value="Private">Private Room</option>
+            </select><br><br>
+
+            <!-- ช่องรหัส จะโผล่มาเฉพาะ Private -->
+            <div id="passwordBox" style="display:none;">
+              <label>Room code:</label>
+              <input type="password" id="roomPassword" placeholder="ใส่รหัสห้อง">
+            </div><br>
+
+            <button class="btn primary" id="confirmCreate">Create</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- ขวา -->
+      <div id="section3" class="section">
+        <div class="card">
+            <h2>Friend</h2>
+            <p>
+                Waranyu<br>
+                WaranyuF.<br>
+                Fueangphol<br>
+            </p>
+        </div>
+      </div>
+  </div>
+
+
+
+  <script>
+  document.addEventListener("DOMContentLoaded", () => {
+    const createRoomBtn = document.getElementById("createRoomBtn");
+    const modal = document.getElementById("createRoomModal");
+    const closeModal = document.getElementById("closeModal");
+    const confirmCreate = document.getElementById("confirmCreate");
+    const tabButtons = document.querySelectorAll(".tab-btn");
+
+    const filterBtn = document.getElementById("filterBtn");
+    const filterModal = document.getElementById("filterModal");
+    const closeFilterModal = document.getElementById("closeFilterModal");
+    const applyFilterBtn = document.getElementById("applyFilterBtn");
+    const joinRoomContainer = document.getElementById("joinRoomContainer");
+    const playingRoomContainer = document.getElementById("playingRoomContainer");
+    const searchRoomBtn = document.getElementById("searchRoomBtn");
+    const searchInput = document.getElementById("searchInput");
+
+    const username = localStorage.getItem("username") || "Guest";
+    const rating = localStorage.getItem("rating") || "1000";
+    const filterModalContent = document.querySelector("#filterModal .modal-content");
+    const mobileSearchContainer = document.createElement("div");
+
+    let existingRooms = new Set();
+
+    function generateRoomId() {
+      let id;
+      do {
+        id = Math.floor(1000 + Math.random() * 9000);
+      } while (existingRooms.has(id));
+      existingRooms.add(id);
+      return id;
+    }
+    
+    mobileSearchContainer.style.display = "none";
+    mobileSearchContainer.style.marginBottom = "1rem";
+    mobileSearchContainer.innerHTML = `
+      <label style="display:block; margin-bottom:0.5rem; font-weight:600; color:#ff8c00;">Search Room</label>
+      <input type="text" id="mobileSearchInput" placeholder="Room" 
+            style="width:100%; padding:0.6rem; border-radius:12px; border:2px solid #ff8c00;
+                    background: linear-gradient(135deg, #fff7f0, #ffe8cc); margin-bottom:0.5rem;">
+    `;
+    filterModalContent.insertBefore(mobileSearchContainer, filterModalContent.querySelector("#applyFilterBtn"));
+
+    // แสดงเฉพาะหน้าจอเล็ก
+    function updateSearchForMobile() {
+      if(window.innerWidth <= 500) {
+        mobileSearchContainer.style.display = "block";
+      } else {
+        mobileSearchContainer.style.display = "none";
+      }
+    }
+
+    window.addEventListener("resize", updateSearchForMobile);
+    updateSearchForMobile();
+
+    // ทำงานเหมือน search ปกติ
+    document.addEventListener("click", (e) => {
+      if(e.target.id === "mobileSearchBtn") {
+        const searchId = document.getElementById("mobileSearchInput").value.trim();
+        document.querySelectorAll(".room-card").forEach(card => {
+          const rid = card.getAttribute("data-roomid");
+          card.style.display = (!searchId || rid === searchId) ? "block" : "none";
+        });
+        filterModal.style.display = "none"; // ปิด modal หลัง search
+      }
+    });
+    filterBtn.onclick = () => { filterModal.style.display = "flex"; };
+    closeFilterModal.onclick = () => { filterModal.style.display = "none"; };
+
+    applyFilterBtn.onclick = () => {
+      const mode = document.getElementById("filterMode").value;
+      const minRating = parseInt(document.getElementById("minRating").value) || 0;
+      const maxRating = parseInt(document.getElementById("maxRating").value) || 9999;
+      const time = document.getElementById("filterTime").value;
+      const searchId = document.getElementById("mobileSearchInput")?.value.trim() || "";
+
+      document.querySelectorAll("#joinRoomContainer .room-card").forEach(card => {
+        const cardMode = card.getAttribute("data-mode");
+        const cardRating = parseInt(card.getAttribute("data-rating"));
+        const cardTime = card.getAttribute("data-time");
+        const cardId = card.getAttribute("data-roomid");
+
+        const matchMode = !mode || cardMode === mode;
+        const matchRating = cardRating >= minRating && cardRating <= maxRating;
+        const matchTime = !time || cardTime === time;
+        const matchSearch = !searchId || cardId === searchId;
+
+        card.style.display = (matchMode && matchRating && matchTime && matchSearch) ? "block" : "none";
+      });
+
+      filterModal.style.display = "none";
+    };
+
+    // popup
+    createRoomBtn.onclick = () => { modal.style.display = "flex"; };
+    closeModal.onclick = () => { modal.style.display = "none"; };
+
+    confirmCreate.onclick = (e) => {
+      e.preventDefault();
+
+      const time = document.getElementById("roomTime").value;
+      const mode = document.getElementById("roomMode").value;
+      const password = (mode === "Private") ? document.getElementById("roomPassword").value : "";
+      const roomId = generateRoomId();
+
+      const card = document.createElement("div");
+      card.className = "room-card";
+      card.setAttribute("data-roomid", roomId);
+      card.setAttribute("data-mode", mode);
+      card.setAttribute("data-owner", username);
+      card.setAttribute("data-time", time);        // ✅ เพิ่มตรงนี้
+      card.setAttribute("data-rating", rating);    // ✅ เพิ่มตรงนี้
+      if(password) card.setAttribute("data-password", password);
+
+      card.innerHTML = `
+        <h4>#${roomId}</h4>
+        <div class="room-info">
+          <span>${username}</span>
+          <span>${mode}</span>
+          <span>(${rating})</span>
+        </div>
+        <div class="room-info">
+          <span><b>Time:</b> ${time}</span>
+          <button type="button" class="btn primary join-btn">JOIN</button>
+        </div>
+      `;
+      joinRoomContainer.appendChild(card);
+
+      modal.style.display = "none";
+    };
+
+    // แสดง/ซ่อนรหัส
+    document.getElementById("roomMode").addEventListener("change", (e) => {
+      const passwordBox = document.getElementById("passwordBox");
+      passwordBox.style.display = (e.target.value === "Private") ? "block" : "none";
+    });
+
+    // กดปุ่ม Join
+    joinRoomContainer.addEventListener("click", (e) => {
+      if(e.target.classList.contains("join-btn")) {
+        const card = e.target.closest(".room-card");
+        const owner = card.getAttribute("data-owner");
+        const mode = card.getAttribute("data-mode");
+
+        // ❌ ไม่ให้เจ้าของเข้าห้องตัวเอง
+        // if (owner === username) {
+        //   alert("คุณไม่สามารถเข้าห้องที่คุณสร้างเองได้ ❌");
+        //   return;
+        // }
+          
+        if(mode === "Private") {
+          const correctPassword = card.getAttribute("data-password");
+          const input = prompt("กรุณาใส่รหัสห้อง:");
+          if(input !== correctPassword) {
+            alert("รหัสผิด ❌");
+            return;
+          }
+        }
+
+        moveToPlaying(card);
+        alert("เข้าห้อง #" + card.getAttribute("data-roomid") + " สำเร็จ!");
+      }
+    });
+
+    function moveToPlaying(card) {
+      const owner = card.getAttribute("data-owner");
+      const joiner = username;
+      const ownerRating = rating;
+      const joinerRating = rating;
+      const ownerTime = "03:00"; // placeholder
+      const joinerTime = "03:00"; // placeholder
+      const ownerScore = 0; // placeholder
+      const joinerScore = 0; // placeholder
+      const mode = card.getAttribute("data-mode");
+
+      card.innerHTML = `
+        <h4>#${card.getAttribute("data-roomid")}</h4>
+        <div class="room-info" style="display:flex; justify-content: space-between;">
+          <div>
+            <b>${owner}</b>(${ownerRating})<br>${ownerTime}<br>${ownerScore}
+          </div>
+          <div style="text-align:center; font-weight:bold;">
+            VS<br><span style="font-weight:normal;">${mode}</span>
+          </div>
+          <div>
+            <b>${joiner}</b>(${joinerRating})<br>${joinerTime}<br>${joinerScore}
+          </div>
+        </div>
+        <div style="margin-top:0.5rem; justify-content:end; display:flex;" >
+          <button type="button" class="btn primary watch-btn">WATCH</button>
+        </div>
+      `;
+
+      playingRoomContainer.appendChild(card);
+    }
+
+    // Tab switching
+    tabButtons.forEach(btn => {
+      btn.addEventListener("click", () => {
+        const tab = btn.dataset.tab;
+        joinRoomContainer.style.display = (tab === "join") ? "block" : "none";
+        playingRoomContainer.style.display = (tab === "playing") ? "block" : "none";
+
+        tabButtons.forEach(b => b.classList.remove("active"));
+        btn.classList.add("active");
+      });
+    });
+
+    // ค้นหา
+    searchRoomBtn.onclick = () => {
+      const searchId = searchInput.value.trim();
+      document.querySelectorAll(".room-card").forEach(card => {
+        const rid = card.getAttribute("data-roomid");
+        card.style.display = (!searchId || rid === searchId) ? "block" : "none";
+      });
+    };
+
+  });
+  </script>
+
+
+
+
+
+
+
+
+  <!-- check login -->
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const isLoggedIn = localStorage.getItem("isLoggedIn");
+      const username = localStorage.getItem("username");
+
+      if (isLoggedIn !== "true" || !username) {
+        // ถ้าไม่ได้ล็อกอิน -> เด้งไปหน้า login
+        alert("กรุณาล็อกอินก่อนเข้าเล่นเกม");
+        window.location.href = "login.html";
+      } else {
+        // ถ้า login แล้ว -> แสดงชื่อผู้ใช้ หรือโหลดเกมได้
+        document.getElementById("welcomeMsg").textContent = "Welcome " + username + "!";
+      }
+    });
+  </script>
+
+  <!-- nav -->
+  <script src="navbar.js"></script>
+
+</body>
+</html>

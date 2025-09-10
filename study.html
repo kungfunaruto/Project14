@@ -1,0 +1,367 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+
+    .study-container {
+      display: grid;
+      grid-template-columns: 1fr 2fr 1fr;
+      height: 100vh;
+    }
+
+    .section {
+      position: sticky;
+      top: 0;
+      height: 100vh;
+      overflow-y: auto; /* ให้ข้างใน scroll ได้ */
+      padding: 2rem;
+    }
+
+    /* สีพื้นหลังแต่ละโซน */
+    #section1 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+    #section2 { background: #FFE8CC; }
+    #section3 { background: linear-gradient(135deg, #FFE0B2, #FFD580); }
+
+    .card {
+      background: white;
+      padding: 1.5rem;
+      border-radius: 16px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.15);
+      margin-bottom: 1.5rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    h2 {
+      color: #FF8C00;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    p {
+      color: #333;
+      line-height: 1.6;
+      text-align: left;
+    }
+
+    /* Section 2 Header */
+    .post-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 1rem;
+    }
+
+    .post-btn {
+      background: linear-gradient(135deg, #FF8C00, #FFA500);
+      border: none;
+      padding: 0.5rem 1rem;
+      color: #fff;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: transform 0.2s;
+    }
+
+    .post-btn:hover {
+      transform: scale(1.05);
+    }
+
+    /* Post Card */
+    .post-card {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+      margin-bottom: 1rem;
+      padding: 1rem;
+      animation: fadeIn 0.6s ease;
+    }
+
+    .post-card img {
+      width: 100%;
+      border-radius: 8px;
+      margin: 0.5rem 0;
+    }
+
+    .post-meta {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.9rem;
+      color: gray;
+      margin-bottom: 0.5rem;
+    }
+
+    .tag {
+      background: #FF8C00;
+      color: white;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-size: 0.8rem;
+    }
+
+    .stars {
+      color: gold;
+      margin-top: 0.5rem;
+    }
+
+    /* Modal */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 2000;
+      left: 0; top: 0;
+      width: 100%; height: 100%;
+      background: rgba(0,0,0,0.6);
+      backdrop-filter: blur(6px);
+      justify-content: center;
+      align-items: center;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .modal-content {
+      background: #fff;
+      padding: 2rem;
+      border-radius: 20px;
+      width: 450px;
+      max-width: 95%;
+      box-shadow: 0 12px 30px rgba(0,0,0,0.25);
+      transform: scale(0.9);
+      animation: popIn 0.3s forwards;
+    }
+
+    .modal-content h3 {
+      text-align: center;
+      color: #FF8C00;
+      margin-bottom: 1rem;
+    }
+
+    .modal-content label {
+      font-weight: bold;
+      margin-top: 1rem;
+      display: block;
+      color: #444;
+    }
+
+    .modal-content input,
+    .modal-content textarea,
+    .modal-content select {
+      width: 100%;
+      padding: 0.6rem;
+      margin-top: 0.3rem;
+      border-radius: 10px;
+      border: 1px solid #ddd;
+      font-size: 0.95rem;
+    }
+
+    .close {
+      float: right;
+      cursor: pointer;
+      font-size: 1.8rem;
+      color: #666;
+    }
+
+    .close:hover {
+      color: #FF8C00;
+    }
+
+    .submit-btn {
+      margin-top: 1.5rem;
+      width: 100%;
+      padding: 0.8rem;
+      background: linear-gradient(135deg, #FFA500, #FF8C00);
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-weight: bold;
+      cursor: pointer;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .submit-btn:hover {
+      transform: scale(1.03);
+      box-shadow: 0 6px 15px rgba(255,140,0,0.4);
+    }
+
+    /* Stars Rating */
+    .stars-input {
+      font-size: 1.8rem;
+      cursor: pointer;
+      color: #ccc;
+    }
+
+    .stars-input span {
+      transition: color 0.2s, transform 0.2s;
+    }
+
+    .stars-input span:hover,
+    .stars-input span.hovered,
+    .stars-input span.selected {
+      color: gold;
+      transform: scale(1.2);
+    }
+
+    @keyframes popIn {
+      from { opacity: 0; transform: scale(0.9); }
+      to   { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    @media (max-width: 900px) {
+        .study-container {
+            grid-template-columns: 1fr; /* แสดงแถวเดียว */
+        }
+
+        #section1,
+        #section3 {
+            display: none; /* ซ่อน section ซ้ายและขวา */
+        }
+
+         #section2 {
+          height: auto; /* ปรับความสูงอัตโนมัติ */
+          padding: 1rem;
+          width: 100%;        /* ให้กว้างเต็มจอ */
+          max-width: 100%;    /* เอาขีดจำกัดความกว้างออก */
+        }
+        .post-card {
+          width: 100%;
+        }
+    }
+  </style>
+</head>
+<body>
+  <!-- nav -->
+  <div id="navbar-container"></div>
+
+  <!-- sectiion  -->
+  <div class="study-container">
+    <!-- Section 1 -->
+    <div id="section1" class="section">
+      <div class="card">
+          <h2>Section 1</h2>
+          <p>พื้นที่ว่างสำหรับ Banner หรือ Intro</p>
+      </div>
+    </div>
+
+    <!-- Section 2 : Posts -->
+    <div id="section2" class="section">
+      <div class="post-header">
+        <h2>Study Posts</h2>
+        <button class="post-btn" id="openPostModal">+ โพสต์</button>
+      </div>
+
+      <div class="posts" >
+        <!-- ตัวอย่างโพสต์ -->
+        <div class="post-card">
+          <div class="post-meta">
+            <span class="date">2025-09-01</span>
+            <span class="tag">Pro</span>
+          </div>
+          <img src="example.jpg" alt="post image">
+          <p>นี่คือคำอธิบายเนื้อหาโพสต์</p>
+          <div class="stars">⭐⭐⭐</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Section 3 -->
+    <div id="section3" class="section">
+      <div class="card">
+          <h2>Friend</h2>
+          <p>
+              Waranyu<br>
+              WaranyuF.<br>
+              Fueangphol<br>
+          </p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Popup Modal -->
+  <div class="modal" id="postModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h3>สร้างโพสต์ใหม่</h3>
+      <form id="postForm">
+        <label>อัพโหลดรูป:</label>
+        <input type="file" name="image" accept="image/*">
+
+        <label>คำอธิบาย:</label>
+        <textarea name="description" rows="4"></textarea>
+
+        <label>ระดับการเข้าถึง:</label>
+        <select name="level">
+          <option>Standard</option>
+          <option>Pro</option>
+          <option>Premium</option>
+        </select>
+
+        <label>ระดับความยาก:</label>
+        <div class="stars-input" id="starsInput">
+          <span data-value="1">★</span>
+          <span data-value="2">★</span>
+          <span data-value="3">★</span>
+          <span data-value="4">★</span>
+          <span data-value="5">★</span>
+        </div>
+        <input type="hidden" name="difficulty" id="difficulty">
+
+        <label>เวลาที่จะโพสต์:</label>
+        <input type="datetime-local" name="schedule">
+
+        <button type="submit" class="submit-btn">โพสต์</button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Popup Modal -->
+  <script>
+    // Modal
+    const openBtn = document.getElementById("openPostModal");
+    const modal = document.getElementById("postModal");
+    const closeBtn = document.getElementById("closeModal");
+
+    openBtn.onclick = () => modal.style.display = "flex";
+    closeBtn.onclick = () => modal.style.display = "none";
+    window.onclick = (e) => { if (e.target === modal) modal.style.display = "none"; };
+
+    // Stars Rating
+    const stars = document.querySelectorAll("#starsInput span");
+    const difficultyInput = document.getElementById("difficulty");
+
+    stars.forEach(star => {
+      star.addEventListener("mouseover", () => {
+        stars.forEach(s => s.classList.remove("hovered"));
+        for (let i = 0; i < star.dataset.value; i++) {
+          stars[i].classList.add("hovered");
+        }
+      });
+
+      star.addEventListener("click", () => {
+        difficultyInput.value = star.dataset.value;
+        stars.forEach(s => s.classList.remove("selected"));
+        for (let i = 0; i < star.dataset.value; i++) {
+          stars[i].classList.add("selected");
+        }
+      });
+    });
+
+    // Reset hover effect
+    document.getElementById("starsInput").addEventListener("mouseleave", () => {
+      stars.forEach(s => s.classList.remove("hovered"));
+    });
+  </script>
+
+
+  <!-- nav -->
+  <script src="navbar.js"></script>
+  
+</body>
+</html>

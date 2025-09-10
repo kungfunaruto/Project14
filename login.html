@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <!-- style login page -->
+  <style>
+    body{
+      background:  #FFE8CC;
+    }
+    .auth-wrapper {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: calc(100vh -20px); /* ลบความสูง Navbar ออก */
+      padding-top: 20px; /* หรือปรับให้ไม่ชน Navbar */
+    }
+    .auth-card {
+      background: linear-gradient(135deg, #fff, #FFE8CC);
+      border-radius: 16px;
+      padding: 2rem 1.5rem;
+      width: 100%;
+      max-width: 340px;
+      box-shadow: 0 15px 30px rgba(0,0,0,0.2);
+      text-align: center;
+      transition: transform 0.5s ease, box-shadow 0.5s ease;
+    }
+    .auth-card:hover {
+      transform: translateY(-4px);
+      box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+    }
+
+    h1 { color: #FF8C00; margin-bottom: 0.7rem; font-size: 1.5rem;}
+
+    /* Tabs */
+    .tabs {
+      display: flex;
+      justify-content: space-around;
+      margin-bottom: 2rem;
+      position: relative;
+      border-bottom: 2px solid #FFD580;
+    }
+    .tab {
+      padding: 0.5rem 1.5rem;
+      cursor: pointer;
+      font-weight: 600;
+      transition: color 0.5s;
+      position: relative;
+    }
+    .tab.active { color: #FF8C00; }
+
+    /* Tab indicator */
+    .tab-indicator {
+      position: absolute;
+      bottom: -2px;
+      width: 50%;
+      height: 3px;
+      background-color: #FF8C00;
+      transition: transform 0.5s ease;
+      transform:translateX(-50%)
+    }
+
+    /* Forms */
+    form { display: none; flex-direction: column; gap: 1rem; animation: fadeIn 0.5s ease; }
+    form.active { display: flex; }
+
+    input {
+      padding: 0.5rem 1rem;
+      border-radius: 10px;
+      border: 1px solid #FFD580;
+      outline: none;
+      font-size: 0.8rem;
+      transition: border 0.3s;
+    }
+    input:focus { border: 1.5px solid #FF8C00; box-shadow: 0 0 8px rgba(255,140,0,0.4); }
+    .social-login {
+      display: flex;
+      flex-direction: column;
+      gap: 0.8rem;
+      margin-top: 1rem;
+    }
+
+    .social-login button {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 0.3rem;
+      padding: 0.7rem;
+      border: none;
+      border-radius: 12px;
+      font-weight: 100;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+
+    .social-login button:hover {
+      transform: scale(1.03);
+      box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+    }
+
+    /* Facebook */
+    .facebook-btn {
+      background-color: #1877F2;
+      color: #fff;
+    }
+
+    .facebook-btn img {
+      width: 20px;
+      height: 20px;
+    }
+
+    /* Google */
+    .google-btn {
+      background-color: #fff;
+      border: 1px solid #DDD;
+      color: #333;
+    }
+
+    .google-btn img {
+      width: 20px;
+      height: 20px;
+    }
+    button {
+      padding: 0.7rem;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #FF8C00, #FFA500);
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      font-size: 0.8rem;
+      transition: background 0.5s, transform 0.4s;
+    }
+    button:hover { transform: scale(1.05); background: linear-gradient(135deg, #FFA500, #FF8C00); }
+
+    .links { margin-top: 0.5rem; font-size: 0.9rem; }
+    .links a { color: #FF8C00; text-decoration: none; margin-left: 0.5rem; }
+    .links a:hover { color: #FF6600; }
+
+    #errorMsgLogin, #errorMsgRegister { color:red; margin:0.2rem 0; z-index: 999;}
+
+
+    /* Animations */
+    @keyframes fadeIn {
+      0% { opacity: 0; transform: translateY(10px);}
+      100% { opacity: 1; transform: translateY(0);}
+    }
+
+    @media (max-width: 500px) {
+      .auth-card { padding: 2rem 1.5rem; }
+      .tab { padding: 0.5rem 1rem; }
+    }
+  </style>
+
+</head>
+<body>
+
+  <!-- nav -->
+  <div id="navbar-container"></div>
+
+  <!-- login -->
+  <div class="auth-wrapper">
+    <div class="auth-card">
+      <h1>A-Math</h1>
+      <div class="tabs">
+        <div class="tab active" id="tab-login">Login</div>
+        <div class="tab" id="tab-register">Register</div>
+        <div class="tab-indicator" id="tab-indicator"></div>
+      </div>
+
+      <!-- Login Form -->
+      <form id="login-form" class="active" action="login.php" method="POST">
+        <input type="text" placeholder="Username & Email" id="username" name="username" required>
+        <input type="password" placeholder="Password" id="password" name="password" required>
+        <input type="hidden" name="action" value="login">
+        <div id="errorMsgLogin"></div>
+        <button type="submit">Log In</button>
+        
+
+        <div class="social-login">
+          <button type="button" class="facebook-btn"><img src="facebook-icon.png" alt="Facebook"> Login with Facebook</button>
+          <button type="button" class="google-btn"><img src="google-icon.png" alt="Google"> Login with Google</button>
+        </div>
+
+        <div class="links">
+          <span>Don't have an account?</span>
+          <a href="#" id="switch-to-register">Register</a>
+        </div>
+      </form>
+
+      <!-- Register Form -->
+      <form id="register-form" action="login.php" method="POST">
+        <input type="text" placeholder="Username" name="username" required>
+        <input type="email" placeholder="Email" name="email" required>
+        <input type="password" placeholder="Password" name="password" required>
+        <input type="password" placeholder="Confirm Password" name="password-confirm"required>
+        <input type="hidden" name="action" value="register">
+        <div id="errorMsgRegister"></div>
+        <button type="submit">Register</button>
+        
+
+        <div class="social-login">
+          <button type="button" class="facebook-btn"><img src="facebook-icon.png" alt="Facebook"> Register with Facebook</button>
+          <button type="button" class="google-btn"><img src="google-icon.png" alt="Google"> Register with Google</button>
+        </div>
+
+        <div class="links">
+          <span>Already have an account?</span>
+          <a href="#" id="switch-to-login">Log in</a>
+        </div>
+      </form>
+    </div>
+  </div>
+
+
+
+  <!-- login css-->
+  <script>
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const switchToRegister = document.getElementById('switch-to-register');
+    const switchToLogin = document.getElementById('switch-to-login');
+    const tabIndicator = document.getElementById('tab-indicator');
+
+    function showLogin() {
+      tabLogin.classList.add('active');
+      tabRegister.classList.remove('active');
+      loginForm.classList.add('active');
+      registerForm.classList.remove('active');
+      tabIndicator.style.transform = 'translateX(-50%)';
+    }
+
+    function showRegister() {
+      tabRegister.classList.add('active');
+      tabLogin.classList.remove('active');
+      registerForm.classList.add('active');
+      loginForm.classList.remove('active');
+      tabIndicator.style.transform = 'translateX(50%)';
+    }
+    
+    tabLogin.addEventListener('click', showLogin);
+    tabRegister.addEventListener('click', showRegister);
+    switchToRegister.addEventListener('click', (e)=>{ e.preventDefault(); showRegister(); });
+    switchToLogin.addEventListener('click', (e)=>{ e.preventDefault(); showLogin(); });
+
+
+
+  </script>
+
+  <script>
+    // ตรวจสอบว่าผู้ใช้ล็อกอินอยู่
+    const isLoggedIn = localStorage.getItem("isLoggedIn");
+    
+    if (isLoggedIn === "true") {
+      // ถ้าใช่ ให้ลบค่า session/localStorage และ redirect ไปหน้า login ใหม่
+        localStorage.removeItem("isLoggedIn");
+        localStorage.removeItem("username");
+        localStorage.removeItem("rating"); 
+        localStorage.removeItem("member"); // ✅ เคลียร์ member ด้วย
+      window.location.href = "login.html"; // โหลดหน้า login ใหม่
+    }
+  </script>
+
+  <script>
+    async function submitForm(form, errorDivId) {
+      const formData = new FormData(form);
+      const res = await fetch("login.php", { method: "POST", body: formData });
+      const data = await res.json(); // ✅ รับ JSON
+      const errorDiv = document.getElementById(errorDivId);
+
+      // ถ้าสำเร็จ
+      if (data.status === "success") {
+        if (formData.get("action") === "login") {
+          localStorage.setItem("isLoggedIn", "true");
+          localStorage.setItem("username", data.username);
+          localStorage.setItem("member", data.member);
+          localStorage.setItem("rating", data.rating);
+          window.location.href = "index.html";
+          console.log(data)
+        } else if (formData.get("action") === "register") {
+          window.location.href = "login.html";
+        }
+      } 
+      // ถ้า error
+      else {
+        errorDiv.textContent = data.message;
+        errorDiv.style.color = "red";
+      }
+    }
+
+    loginForm.addEventListener("submit", e => { 
+      e.preventDefault(); 
+      submitForm(loginForm, "errorMsgLogin"); 
+    });
+
+    registerForm.addEventListener("submit", e => { 
+      e.preventDefault(); 
+      submitForm(registerForm, "errorMsgRegister"); 
+    });
+  </script>
+
+
+  <!-- nav -->
+  <script src="navbar.js"></script>
+  
+</body>
+</html>

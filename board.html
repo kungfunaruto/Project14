@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>A-Math</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    body {
+      margin: 0;
+      font-family: "Poppins", sans-serif;
+      background: #fffaf3;
+      overflow: auto;
+    }
+    .container {
+      display: grid;
+      grid-template-columns: 3fr 1fr; /* ซ้าย (เกม) - ขวา (แชท) */
+      height: 100vh;
+    }
+
+    /* ฝั่งซ้าย */
+    .left-panel {
+      display: flex;
+      flex-direction: column;
+      padding: 1rem;
+      background: #fff;
+    }
+
+    .scoreboard {
+        background: #ffe8cc;
+        border-radius: 12px;
+        padding: 0.6rem 1rem;
+        margin-bottom: 1rem;
+        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
+        font-weight: 600;
+        font-size: 0.95rem;
+    }
+
+    .scoreboard .row {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+    }
+
+    .scoreboard .player {
+        width: 45%;
+        text-align: center;
+    }
+
+    .names {
+        font-size: 1rem;
+        font-weight: bold;
+        color: #ff6500;
+        margin-bottom: 0.3rem;
+    }
+
+    .stats {
+        font-size: 0.9rem;
+        color: #333;
+    }
+
+
+
+    .board {
+      display: grid;
+      grid-template-columns: repeat(15, 32px);
+      grid-template-rows: repeat(15, 32px);
+      gap: 2px;
+      background: #ccc;
+      justify-content: center;
+      margin-bottom: 1rem;
+      padding: 6px;
+      border-radius: 8px;
+    }
+    .cell {
+      width: 32px;
+      height: 32px;
+      background: #fff;
+      border-radius: 4px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.8rem;
+      user-select: none;
+    }
+    /* ช่องคะแนนพิเศษ */
+    .cell.double-pawn { background: #ffa726; }
+    .cell.triple-pawn { background: #5677fc; }
+    .cell.double-equation { background: #ffee58; }
+    .cell.triple-equation { background: #e84e40; }
+
+    /* แป้นวางเบี้ย */
+    /* rack เพิ่มสี */
+    .rack {
+      display: flex;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 1rem;
+      background: #ffe8cc; /* สีพื้นหลัง */
+      border: 2px dashed #ff8c00;
+      border-radius: 10px;
+      padding: 10px;
+      min-height: 60px;
+    }
+    .tile {
+      width: 40px;
+      height: 40px;
+      background: #ffefdb;
+      border-radius: 6px;
+      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      font-size: 1.1rem;
+      cursor: pointer;
+      position: relative;
+    }
+    .tile small {
+      position: absolute;
+      bottom: 2px;
+      right: 4px;
+      font-size: 0.65rem;
+      font-weight: 600;
+      color: #333;
+    }
+    .cell .tile {
+      width: 100%;
+      height: 100%;
+      border-radius: 4px;
+      font-size: 1rem;
+    }
+
+    /* ปุ่มควบคุม */
+    .controls {
+      display: flex;
+      justify-content: center;
+      gap: 0.6rem;
+    }
+    .btn {
+      padding: 0.5rem 1rem;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      font-weight: 600;
+      transition: all 0.2s;
+    }
+    .btn.primary {
+      background: linear-gradient(135deg, #ff8c00, #ff6500);
+      color: white;
+    }
+    .btn.primary:hover { background: linear-gradient(135deg, #ff6500, #ff8c00); }
+    .btn.secondary {
+      background: #fff;
+      border: 2px solid #ff8c00;
+      color: #ff8c00;
+    }
+    .btn.secondary:hover {
+      background: #ff8c00;
+      color: #fff;
+    }
+
+    /* ฝั่งขวา (แชท) */
+    .right-panel {
+      background: #fdf1e3;
+      border-left: 2px solid #ffd6a5;
+      padding: 1rem;
+    }
+    .chat-box {
+      height: 100%;
+      background: #fff;
+      border-radius: 12px;
+      padding: 1rem;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+    }
+  </style>
+</head>
+<body>
+
+
+  <div class="container">
+    <!-- ฝั่งซ้าย -->
+    <div class="left-panel">
+        <div class="scoreboard">
+        <!-- บรรทัดบน -->
+        <div class="row names">
+            <div class="player left">
+            Waranyu
+            </div>
+            <div class="player right">
+            Fueangphol
+            </div>
+        </div>
+
+        <!-- บรรทัดล่าง -->
+        <div class="row stats">
+            <div class="player left">
+            <span id="myScore">0</span> | <span id="myTime">03:00</span>
+            </div>
+            <div class="player right">
+            <span id="opTime">03:00</span> | <span id="opScore">0</span>
+            </div>
+        </div>
+      </div>
+
+      <!-- กระดาน -->
+      <div class="board" id="board">
+        <!-- สร้างช่องกระดาน 15x15 -->
+      </div>
+
+      <!-- แป้นวางเบี้ย -->
+      <div class="rack" id="rack">
+        <!-- ตัวอย่างเบี้ย -->
+        <div class="tile" draggable="true">5<small>2</small></div>
+        <div class="tile" draggable="true">+</div>
+        <div class="tile" draggable="true">3<small>1</small></div>
+        <div class="tile" draggable="true">=</div>
+        <div class="tile" draggable="true">8<small>3</small></div>
+        <div class="tile" draggable="true">x</div>
+        <div class="tile" draggable="true">2<small>1</small></div>
+        <div class="tile" draggable="true">-</div>
+        <div class="tile" draggable="true">5<small>2</small></div>
+        <div class="tile" draggable="true">+</div>
+        <div class="tile" draggable="true">3<small>1</small></div>
+        <div class="tile" draggable="true">=</div>
+        <div class="tile" draggable="true">8<small>3</small></div>
+        <div class="tile" draggable="true">x</div>
+        <div class="tile" draggable="true">2<small>1</small></div>
+        <div class="tile" draggable="true">-</div>
+      </div>
+
+      <!-- ปุ่ม -->
+      <div class="controls">
+        <button class="btn secondary">ผ่าน</button>
+        <button class="btn secondary">เปลี่ยน</button>
+        <button class="btn secondary">ดึงกลับ</button>
+        <button class="btn primary">ส่ง</button>
+      </div>
+    </div>
+
+    <!-- ฝั่งขวา -->
+    <div class="right-panel">
+      <div class="chat-box">
+        <h3>💬 Chat</h3>
+        <div style="height:80%; overflow-y:auto;" id="chatArea"></div>
+        <input type="text" placeholder="พิมพ์ข้อความ..." style="width:100%; margin-top:0.5rem; padding:0.5rem; border-radius:8px; border:1px solid #ccc;">
+      </div>
+    </div>
+  </div>
+
+  <script>
+  const board = document.getElementById("board");
+  const rack = document.getElementById("rack");
+  let selectedTile = null;       // สำหรับคลิกเลือกเบี้ย
+  let firstTileForShift = null;   // สำหรับคลิกสองเบี้ยเพื่อ insert-shift
+
+ 
+
+
+  // ------------------- สร้างกระดาน 15x15 -------------------
+  for (let r = 0; r < 15; r++) {
+    for (let c = 0; c < 15; c++) {
+      const cell = document.createElement("div");
+      cell.classList.add("cell");
+
+      // ช่องพิเศษ
+      if (
+        (r === 0 && c === 4) || (r === 0 && c === 11) || (r === 2 && c === 6) || (r === 2 && c === 8) ||
+        (r === 3 && c === 0) || (r === 3 && c === 14) || (r === 6 && c === 3) || (r === 6 && c === 6) ||
+        (r === 6 && c === 8) || (r === 6 && c === 12) || (r === 7 && c === 4) || (r === 7 && c === 11) ||
+        (r === 8 && c === 3) || (r === 8 && c === 6) || (r === 8 && c === 8) || (r === 8 && c === 12) ||
+        (r === 11 && c === 7) || (r === 11 && c === 0) || (r === 11 && c === 14) || (r === 12 && c === 6) ||
+        (r === 12 && c === 8) || (r === 14 && c === 4) || (r === 14 && c === 11)
+      ) {
+        cell.classList.add("double-pawn");
+      }
+      if (
+        (r === 1 && c === 5) || (r === 1 && c === 9) || (r === 13 && c === 5) || (r === 13 && c === 9) ||
+        (r === 4 && c === 4) || (r === 7 && c === 7) || (r === 4 && c === 10) || (r === 5 && c === 1) ||
+        (r === 5 && c === 5) || (r === 5 && c === 9) || (r === 5 && c === 13) || (r === 10 && c === 4) ||
+        (r === 10 && c === 10) || (r === 9 && c === 1) || (r === 9 && c === 5) || (r === 9 && c === 9) ||
+        (r === 9 && c === 13)
+      ) {
+        cell.classList.add("triple-pawn");
+      }
+      if (
+        (r === 1 && c === 1) || (r === 2 && c === 2) || (r === 3 && c === 3) || (r === 13 && c === 13) ||
+        (r === 12 && c === 12) || (r === 11 && c === 11) || (r === 13 && c === 1) || (r === 12 && c === 2) ||
+        (r === 11 && c === 3) || (r === 1 && c === 13) || (r === 2 && c === 12) || (r === 3 && c === 11)
+      ) {
+        cell.classList.add("double-equation");
+      }
+      if (
+        (r === 0 && c === 0) || (r === 0 && c === 7) || (r === 0 && c === 14) || (r === 7 && c === 0) ||
+        (r === 7 && c === 14) || (r === 14 && c === 0) || (r === 14 && c === 7) || (r === 14 && c === 14)
+      ) {
+        cell.classList.add("triple-equation");
+      }
+
+      // cell drop & click
+      cell.addEventListener("dragover", e => e.preventDefault());
+      cell.addEventListener("drop", e => {
+        const tileId = e.dataTransfer.getData("text");
+        const tile = document.getElementById(tileId);
+        if (tile && cell.children.length === 0) {
+          cell.appendChild(tile);
+          fitTileToCell(tile);
+        }
+      });
+      cell.addEventListener("click", () => {
+        if (selectedTile) {
+          if (cell.children.length === 0) {
+            cell.appendChild(selectedTile);
+            fitTileToCell(selectedTile);
+            unhighlight(selectedTile);   // ลบ highlight ทิ้ง
+            selectedTile = null;         // ✅ reset state หลังวาง
+          }
+        }
+      });
+
+      board.appendChild(cell);
+    }
+  }
+
+  rack.addEventListener("dragover", e => e.preventDefault());
+  rack.addEventListener("drop", e => {
+    const tileId = e.dataTransfer.getData("text");
+    const tile = document.getElementById(tileId);
+    if (tile) {
+      rack.appendChild(tile);
+      resetTileStyle(tile);
+    }
+  });
+
+// ------------------- Setup tile -------------------
+function setupTile(tile, i) {
+  tile.id = "tile" + i;
+  tile.setAttribute("draggable", "true");
+
+  tile.addEventListener("dragstart", e => {
+    e.dataTransfer.setData("text", tile.id);
+  });
+
+  tile.addEventListener("click", () => {
+    // ถ้า tile เดิมถูกเลือกไปแล้วและวางไปบน board → reset ก่อน
+    if (selectedTile && selectedTile !== tile) {
+      unhighlight(selectedTile);
+      selectedTile = null;
+    }
+
+    // ถ้ายังไม่มีตัวแรก → เลือกตัวแรก
+    if (!firstTileForShift) {
+      firstTileForShift = tile;
+      highlight(tile, "blue");
+      selectedTile = tile; // เลือกเพื่อวาง
+    } else if (firstTileForShift === tile) {
+      unhighlight(tile);
+      firstTileForShift = null;
+      selectedTile = null;
+    } else {
+      // insert-shift แบบย้ายตัวแรกหลังตัวที่สอง
+      insertAfter(firstTileForShift, tile);
+      unhighlight(firstTileForShift);
+      firstTileForShift = null;
+      selectedTile = null;
+    }
+  });
+}
+
+// ------------------- Insert-shift แบบ move after -------------------
+function insertAfter(tileToMove, referenceTile) {
+  const parent = referenceTile.parentElement;
+
+  // ✅ อนุญาตเฉพาะใน rack เท่านั้น
+  if (!parent || parent.id !== "rack") return;
+
+  // ลบ tileToMove ออกจาก parent เดิม
+  const oldParent = tileToMove.parentElement;
+  oldParent.removeChild(tileToMove);
+
+  const children = Array.from(parent.children);
+  const refIndex = children.indexOf(referenceTile);
+
+  if (refIndex === -1 || refIndex === children.length - 1) {
+    parent.appendChild(tileToMove);
+  } else {
+    parent.insertBefore(tileToMove, children[refIndex + 1]);
+  }
+
+  resetTileStyle(tileToMove); // rack style
+}
+
+// ------------------- Helpers -------------------
+function resetTileStyle(tile) {
+  tile.style.width = "40px";
+  tile.style.height = "40px";
+  tile.style.position = "relative";
+  tile.style.outline = "";
+}
+function fitTileToCell(tile) {
+  tile.style.width = "100%";
+  tile.style.height = "100%";
+  tile.style.position = "relative";
+  tile.style.outline = "";
+}
+function highlight(tile, color) {
+  tile.style.outline = "2px solid " + color;
+}
+function unhighlight(tile) {
+  tile.style.outline = "";
+}
+
+// ------------------- Initial setup -------------------
+document.querySelectorAll(".tile").forEach((tile, i) => setupTile(tile, i));
+  </script>
+
+  <script>
+
+  function getTileValue(tile) {
+    // clone node แล้วลบ <small>
+    const clone = tile.cloneNode(true);
+    const small = clone.querySelector("small");
+    if (small) small.remove();
+    return clone.textContent.trim();
+  }
+
+  function getTileValue(tile) {
+  const clone = tile.cloneNode(true);
+  const small = clone.querySelector("small");
+  if (small) small.remove();
+  return clone.textContent.trim();
+}
+
+  function getBoardEquations() {
+  const size = 15;
+  const equations = [];
+
+  // อ่านแนวนอน
+  for (let r = 0; r < size; r++) {
+    let expr = [];
+    for (let c = 0; c < size; c++) {
+      const cell = board.children[r * size + c];
+      if (cell.children.length > 0) {
+        expr.push(getTileValue(cell.children[0]));
+      } else {
+        if (expr.length > 1) {   // ✅ เก็บเฉพาะสมการที่ยาวเกิน 1
+          equations.push(expr);
+        }
+        expr = [];
+      }
+    }
+    if (expr.length > 1) equations.push(expr);
+  }
+
+  // อ่านแนวตั้ง
+  for (let c = 0; c < size; c++) {
+    let expr = [];
+    for (let r = 0; r < size; r++) {
+      const cell = board.children[r * size + c];
+      if (cell.children.length > 0) {
+        expr.push(getTileValue(cell.children[0]));
+      } else {
+        if (expr.length > 1) {
+          equations.push(expr);
+        }
+        expr = [];
+      }
+    }
+    if (expr.length > 1) equations.push(expr);
+  }
+
+  return equations;
+}
+
+  function checkEquation(exprArr) {
+  
+  if (!Array.isArray(exprArr) || exprArr.length === 0) return false;
+  
+  
+
+  // รวม token array เป็น string
+  const exprStr = exprArr.join("").replace(/\s+/g, "");
+  if (!exprStr.includes("=")) return false;
+
+  // split ตาม '=' จะได้เป็น chain
+  const parts = exprStr.split("=");
+  if (parts.length < 2) return false; // ต้องมีอย่างน้อย 1 เครื่องหมาย '='
+
+  // eval แต่ละฝั่ง
+  const values = [];
+  for (let part of parts) {
+    if (part.trim() === "") return false; // เจอสมการว่าง เช่น "2=" หรือ "=2"
+    const normalized = part.replace(/[x×]/g, "*").replace(/÷/g, "/");
+    try {
+      const val = Function('"use strict";return (' + normalized + ')')();
+      if (typeof val !== "number" || Number.isNaN(val)) return false;
+      values.push(val);
+    } catch (e) {
+      return false;
+    }
+  }
+
+  // check ทุกค่าใน chain ต้องเท่ากัน
+  const EPS = 1e-9;
+  for (let i = 1; i < values.length; i++) {
+    if (Math.abs(values[i] - values[0]) > EPS) {
+      return false;
+    }
+  }
+  return true;
+}
+
+  // ---------------- ทดสอบ ----------------
+  document.querySelector(".btn.primary").addEventListener("click", () => {
+    const eqs = getBoardEquations();
+    console.log("📌 Equations on board:", eqs);
+
+    const valid = eqs.every(eq => checkEquation(eq));
+    if (valid) {
+      alert("✅ มีสมการถูกต้องบนกระดาน");
+    } else {
+      alert("❌ ไม่มีสมการถูกต้อง");
+    }
+  });
+  </script>
+
+
+
+</body>
+</html>
