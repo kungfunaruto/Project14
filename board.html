@@ -1,532 +1,884 @@
-<!DOCTYPE html>
-<html lang="en">
+<!doctype html>
+<html lang="th">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>A-Math</title>
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;600&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css">
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>A-Math - HTML Prototype</title>
   <style>
-    body {
-      margin: 0;
-      font-family: "Poppins", sans-serif;
-      background: #fffaf3;
-      overflow: auto;
-    }
-    .container {
-      display: grid;
-      grid-template-columns: 3fr 1fr; /* ซ้าย (เกม) - ขวา (แชท) */
-      height: 100vh;
-    }
+    :root{ --bg:#0f1724; --panel:#0b1220; --muted:#98a0b3; --accent:#56b6c2; --tile:#e6eef6 }
+    *{box-sizing:border-box;font-family:Inter,Segoe UI,Roboto,Arial,sans-serif}
+    body{margin:0;background:linear-gradient(180deg,#071021 0%, #071526 100%);color:#e6eef6}
+    .app{display:flex;height:100vh;gap:12px;padding:12px}
 
-    /* ฝั่งซ้าย */
-    .left-panel {
-      display: flex;
-      flex-direction: column;
-      padding: 1rem;
-      background: #fff;
-    }
+    /* Left column contains players, board, rack, controls */
+    .left{flex:1;display:flex;flex-direction:column;gap:12px}
+    .players{display:flex;gap:8px}
+    .player{background:rgba(255,255,255,0.03);padding:10px;border-radius:8px;flex:1}
+    .player .name{font-weight:700}
+    .player .meta{color:var(--muted);font-size:13px}
 
-    .scoreboard {
-        background: #ffe8cc;
-        border-radius: 12px;
-        padding: 0.6rem 1rem;
-        margin-bottom: 1rem;
-        box-shadow: 0 3px 8px rgba(0,0,0,0.1);
-        font-weight: 600;
-        font-size: 0.95rem;
-    }
-
-    .scoreboard .row {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-    }
-
-    .scoreboard .player {
-        width: 45%;
-        text-align: center;
-    }
-
-    .names {
-        font-size: 1rem;
-        font-weight: bold;
-        color: #ff6500;
-        margin-bottom: 0.3rem;
-    }
-
-    .stats {
-        font-size: 0.9rem;
-        color: #333;
-    }
-
-
-
-    .board {
-      display: grid;
-      grid-template-columns: repeat(15, 32px);
-      grid-template-rows: repeat(15, 32px);
-      gap: 2px;
-      background: #ccc;
-      justify-content: center;
-      margin-bottom: 1rem;
-      padding: 6px;
-      border-radius: 8px;
-    }
-    .cell {
-      width: 32px;
-      height: 32px;
-      background: #fff;
-      border-radius: 4px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 0.8rem;
-      user-select: none;
-    }
-    /* ช่องคะแนนพิเศษ */
+    .main-area{display:flex;gap:12px}
+    .board-wrap{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px}
+    .board{display:grid;grid-template-columns:repeat(15,34px);grid-auto-rows:34px;gap:2px}
+    .cell{width:34px;height:34px;background:#0b2130;border-radius:4px;display:flex;align-items:center;justify-content:center;font-weight:600;cursor:pointer;user-select:none}
+    
+    .cell.empty{opacity:1}
     .cell.double-pawn { background: #ffa726; }
     .cell.triple-pawn { background: #5677fc; }
     .cell.double-equation { background: #ffee58; }
     .cell.triple-equation { background: #e84e40; }
+    .cell.locked{background:#0b3a29}
+    .rack{display:flex;gap:8px;margin-top:10px}
+    .tile{width:46px;height:46px;border-radius:6px;background:var(--tile);color:#071022;display:flex;align-items:center;justify-content:center;font-weight:700;cursor:grab}
+    .tile.dragging{opacity:1}
 
-    /* แป้นวางเบี้ย */
-    /* rack เพิ่มสี */
-    .rack {
-      display: flex;
-      justify-content: center;
-      gap: 8px;
-      margin-bottom: 1rem;
-      background: #ffe8cc; /* สีพื้นหลัง */
-      border: 2px dashed #ff8c00;
-      border-radius: 10px;
-      padding: 10px;
-      min-height: 60px;
+    .controls{display:flex;gap:8px;margin-top:12px}
+    button{background:var(--accent);border:none;padding:8px 12px;border-radius:8px;color:#052028;font-weight:700;cursor:pointer}
+    button.ghost{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--tile)}
+
+    .right{width:360px;display:flex;flex-direction:column;gap:12px}
+    .chat{background:rgba(255,255,255,0.02);padding:12px;border-radius:10px;flex:1;display:flex;flex-direction:column}
+    .messages{flex:1;overflow:auto;padding-right:8px}
+    .msg{padding:6px 8px;margin-bottom:6px;border-radius:6px;background:rgba(255,255,255,0.02)}
+    .chat-input{display:flex;gap:8px;margin-top:8px}
+    input[type=text]{flex:1;padding:8px;border-radius:8px;border:1px solid rgba(255,255,255,0.04);background:transparent;color:var(--tile)}
+    .resolved-wildcard {
+      background-color: #d0f0ff !important;
+      color: #000;
     }
-    .tile {
-      width: 40px;
-      height: 40px;
-      background: #ffefdb;
+    /* ฉากหลังของ modal */
+    .modal-back {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,0.5);
+      display: none;                /* ซ่อนตอนเริ่ม */
+      align-items: center;          /* จัดกลางแนวตั้ง */
+      justify-content: center;      /* จัดกลางแนวนอน */
+      z-index: 999;                 /* ให้อยู่บนสุด */
+    }
+
+    /* กล่อง modal */
+    .modal {
+      background: #071426;          /* พื้นหลังเข้ม */
+      padding: 20px;
+      border-radius: 10px;
+      width: 420px;
+      color: #fff;
+      text-align: center;
+    }
+
+    /* กริดสำหรับตัวเลือก */
+    .swap-grid {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 12px 0;
+    }
+
+    /* ตัวเลือกแต่ละช่อง */
+    .swap-item {
+      width: 46px;
+      height: 46px;
       border-radius: 6px;
-      box-shadow: 0 3px 6px rgba(0,0,0,0.15);
       display: flex;
       align-items: center;
       justify-content: center;
-      font-weight: bold;
-      font-size: 1.1rem;
-      cursor: pointer;
-      position: relative;
-    }
-    .tile small {
-      position: absolute;
-      bottom: 2px;
-      right: 4px;
-      font-size: 0.65rem;
-      font-weight: 600;
-      color: #333;
-    }
-    .cell .tile {
-      width: 100%;
-      height: 100%;
-      border-radius: 4px;
-      font-size: 1rem;
-    }
-
-    /* ปุ่มควบคุม */
-    .controls {
-      display: flex;
-      justify-content: center;
-      gap: 0.6rem;
-    }
-    .btn {
-      padding: 0.5rem 1rem;
-      border: none;
-      border-radius: 8px;
-      cursor: pointer;
-      font-weight: 600;
-      transition: all 0.2s;
-    }
-    .btn.primary {
-      background: linear-gradient(135deg, #ff8c00, #ff6500);
-      color: white;
-    }
-    .btn.primary:hover { background: linear-gradient(135deg, #ff6500, #ff8c00); }
-    .btn.secondary {
-      background: #fff;
-      border: 2px solid #ff8c00;
-      color: #ff8c00;
-    }
-    .btn.secondary:hover {
-      background: #ff8c00;
+      background: #11313b;
       color: #fff;
+      cursor: pointer;
+      transition: 0.2s;
     }
-
-    /* ฝั่งขวา (แชท) */
-    .right-panel {
-      background: #fdf1e3;
-      border-left: 2px solid #ffd6a5;
-      padding: 1rem;
+    .swap-item:hover {
+      background: #56b6c2;
     }
-    .chat-box {
-      height: 100%;
-      background: #fff;
-      border-radius: 12px;
-      padding: 1rem;
-      box-shadow: 0 3px 10px rgba(0,0,0,0.1);
-    }
+    @media (max-width:900px){ .right{display:none} .board{grid-template-columns:repeat(15,34px)} }
   </style>
 </head>
 <body>
-
-
-  <div class="container">
-    <!-- ฝั่งซ้าย -->
-    <div class="left-panel">
-        <div class="scoreboard">
-        <!-- บรรทัดบน -->
-        <div class="row names">
-            <div class="player left">
-            Waranyu
-            </div>
-            <div class="player right">
-            Fueangphol
-            </div>
+  <div class="app">
+    <div class="left">
+      <div class="players">
+        <div class="player" id="player-you">
+          <div class="name">คุณ (Rating <span id="you-rating">1500</span>)</div>
+          <div class="meta">Score: <span id="you-score">0</span> · Time: <span id="you-time">10:00</span></div>
         </div>
-
-        <!-- บรรทัดล่าง -->
-        <div class="row stats">
-            <div class="player left">
-            <span id="myScore">0</span> | <span id="myTime">03:00</span>
-            </div>
-            <div class="player right">
-            <span id="opTime">03:00</span> | <span id="opScore">0</span>
-            </div>
+        <div class="player" id="player-opp">
+          <div class="name">คู่ต่อสู้ (Rating <span id="opp-rating">1520</span>)</div>
+          <div class="meta">Score: <span id="opp-score">0</span> · Time: <span id="opp-time">10:00</span></div>
         </div>
       </div>
 
-      <!-- กระดาน -->
-      <div class="board" id="board">
-        <!-- สร้างช่องกระดาน 15x15 -->
+      <div class="main-area">
+        <div class="board-wrap">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <strong>กระดาน A-Math</strong>
+            <div style="color:var(--muted);font-size:13px;margin-left:auto">เทิร์น: <span id="turn-label">คุณ</span></div>
+          </div>
+          <div id="board" class="board" ondragover="event.preventDefault()"></div>
+
+          <div class="rack" id="rack"></div>
+
+          <div class="controls">
+            <button id="btn-pass">ผ่าน</button>
+            <button id="btn-swap">เปลี่ยนตัว</button>
+            <button id="btn-pull" class="ghost">ดึงกลับ</button>
+            <button id="btn-submit">ส่ง</button>
+          </div>
+        </div>
       </div>
 
-      <!-- แป้นวางเบี้ย -->
-      <div class="rack" id="rack">
-        <!-- ตัวอย่างเบี้ย -->
-        <div class="tile" draggable="true">5<small>2</small></div>
-        <div class="tile" draggable="true">+</div>
-        <div class="tile" draggable="true">3<small>1</small></div>
-        <div class="tile" draggable="true">=</div>
-        <div class="tile" draggable="true">8<small>3</small></div>
-        <div class="tile" draggable="true">x</div>
-        <div class="tile" draggable="true">2<small>1</small></div>
-        <div class="tile" draggable="true">-</div>
-        <div class="tile" draggable="true">5<small>2</small></div>
-        <div class="tile" draggable="true">+</div>
-        <div class="tile" draggable="true">3<small>1</small></div>
-        <div class="tile" draggable="true">=</div>
-        <div class="tile" draggable="true">8<small>3</small></div>
-        <div class="tile" draggable="true">x</div>
-        <div class="tile" draggable="true">2<small>1</small></div>
-        <div class="tile" draggable="true">-</div>
-      </div>
-
-      <!-- ปุ่ม -->
-      <div class="controls">
-        <button class="btn secondary">ผ่าน</button>
-        <button class="btn secondary">เปลี่ยน</button>
-        <button class="btn secondary">ดึงกลับ</button>
-        <button class="btn primary">ส่ง</button>
-      </div>
     </div>
 
-    <!-- ฝั่งขวา -->
-    <div class="right-panel">
-      <div class="chat-box">
-        <h3>💬 Chat</h3>
-        <div style="height:80%; overflow-y:auto;" id="chatArea"></div>
-        <input type="text" placeholder="พิมพ์ข้อความ..." style="width:100%; margin-top:0.5rem; padding:0.5rem; border-radius:8px; border:1px solid #ccc;">
+    <div class="right">
+      <div class="chat">
+        <div style="font-weight:700;margin-bottom:8px">แชทเกม</div>
+        <div class="messages" id="messages"></div>
+        <div class="chat-input">
+          <input type="text" id="chatText" placeholder="พิมพ์ข้อความ...">
+          <button id="sendChat">ส่ง</button>
+        </div>
       </div>
+      <div style="font-size:13px;color:var(--muted);">หมายเหตุ: นี่เป็นตัวอย่าง frontend เท่านั้น — ต้องต่อระบบ backend สำหรับเล่นจริง</div>
+    </div>
+  </div>
+
+  <!-- swap modal -->
+    <!-- Wild Modal -->
+  <div id="wildModal" class="modal-back">
+    <div class="modal">
+      <h3 id="wildTitle">เลือกแทน Wildcard</h3>
+      <div id="wildChoices" class="swap-grid"></div>
+      <button id="wildCancel">ยกเลิก</button>
+    </div>
+  </div>
+
+  <!-- Swap Modal -->
+  <div id="swapModal" class="modal-back">
+    <div class="modal">
+      <h3>เลือกเบี้ยที่ต้องการเปลี่ยน</h3>
+      <div id="swapChoices" class="swap-grid"></div>
+      <button id="swapConfirm">เปลี่ยน</button>
     </div>
   </div>
 
   <script>
-  const board = document.getElementById("board");
-  const rack = document.getElementById("rack");
-  let selectedTile = null;       // สำหรับคลิกเลือกเบี้ย
-  let firstTileForShift = null;   // สำหรับคลิกสองเบี้ยเพื่อ insert-shift
+  // Constants
+  const BOARD_SIZE = 15;
+  const RACK_SIZE = 8;
 
- 
+  // Tile definitions with counts, scores, and wildcard
+  const TILE_DEFINITIONS = [
+      { value: '0', count: 5, score: 1 },
+      { value: '1', count: 6, score: 1 },
+      { value: '2', count: 6, score: 1 },
+      { value: '3', count: 5, score: 1 },
+      { value: '4', count: 5, score: 2 },
+      { value: '5', count: 4, score: 2 },
+      { value: '6', count: 4, score: 2 },
+      { value: '7', count: 4, score: 2 },
+      { value: '8', count: 4, score: 2 },
+      { value: '9', count: 4, score: 2 },
+      { value: '10', count: 2, score: 3 },
+      { value: '11', count: 1, score: 4 },
+      { value: '12', count: 2, score: 3 },
+      { value: '13', count: 1, score: 6 },
+      { value: '14', count: 1, score: 4 },
+      { value: '15', count: 1, score: 4 },
+      { value: '16', count: 1, score: 4 },
+      { value: '17', count: 1, score: 6 },
+      { value: '18', count: 1, score: 4 },
+      { value: '19', count: 1, score: 7 },
+      { value: '20', count: 1, score: 5 },
+      { value: '=', count: 11, score: 1 },
+      { value: '+', count: 4, score: 2 },
+      { value: '-', count: 4, score: 2 },
+      { value: '×', count: 4, score: 2 },
+      { value: '÷', count: 4, score: 2 },
+      { value: '+/-', count: 5, score: 1, wildcard: true },
+      { value: '×/÷', count: 4, score: 1, wildcard: true },
+      { value: '?', count: 4, score: 0, wildcard: true }
+    ];
 
+  // Game state
+  const board = Array.from({length:BOARD_SIZE}, ()=>Array.from({length:BOARD_SIZE}, ()=>null));
+  let tileBag = [];
+  let rack = [];
+  let placingTiles = []; // {r,c,value,id}
+  let lockedPositions = new Set(); // 'r,c'
+  let selectedRackIndex = null;
+  let isYourTurn = true;
 
-  // ------------------- สร้างกระดาน 15x15 -------------------
-  for (let r = 0; r < 15; r++) {
-    for (let c = 0; c < 15; c++) {
-      const cell = document.createElement("div");
-      cell.classList.add("cell");
+  // DOM refs
+  const boardEl = document.getElementById('board');
+  const rackEl = document.getElementById('rack');
+  const messagesEl = document.getElementById('messages');
+  const modal = document.getElementById('modal');
+  const swapGrid = document.getElementById('swapGrid');
 
-      // ช่องพิเศษ
-      if (
-        (r === 0 && c === 4) || (r === 0 && c === 11) || (r === 2 && c === 6) || (r === 2 && c === 8) ||
-        (r === 3 && c === 0) || (r === 3 && c === 14) || (r === 6 && c === 3) || (r === 6 && c === 6) ||
-        (r === 6 && c === 8) || (r === 6 && c === 12) || (r === 7 && c === 4) || (r === 7 && c === 11) ||
-        (r === 8 && c === 3) || (r === 8 && c === 6) || (r === 8 && c === 8) || (r === 8 && c === 12) ||
-        (r === 11 && c === 7) || (r === 11 && c === 0) || (r === 11 && c === 14) || (r === 12 && c === 6) ||
-        (r === 12 && c === 8) || (r === 14 && c === 4) || (r === 14 && c === 11)
-      ) {
-        cell.classList.add("double-pawn");
+  // -----------------------------
+  // Tile bag & drawing
+  // -----------------------------
+  function generateTileBag() {
+    tileBag = [];
+    TILE_DEFINITIONS.forEach(tileDef => {
+      for(let i=0;i<tileDef.count;i++){
+        tileBag.push({
+          id:'t'+Date.now()+'-'+Math.random(),
+          value:tileDef.value,
+          score:tileDef.score,
+          wildcard:tileDef.wildcard || false
+        });
       }
-      if (
-        (r === 1 && c === 5) || (r === 1 && c === 9) || (r === 13 && c === 5) || (r === 13 && c === 9) ||
-        (r === 4 && c === 4) || (r === 7 && c === 7) || (r === 4 && c === 10) || (r === 5 && c === 1) ||
-        (r === 5 && c === 5) || (r === 5 && c === 9) || (r === 5 && c === 13) || (r === 10 && c === 4) ||
-        (r === 10 && c === 10) || (r === 9 && c === 1) || (r === 9 && c === 5) || (r === 9 && c === 9) ||
-        (r === 9 && c === 13)
-      ) {
-        cell.classList.add("triple-pawn");
-      }
-      if (
-        (r === 1 && c === 1) || (r === 2 && c === 2) || (r === 3 && c === 3) || (r === 13 && c === 13) ||
-        (r === 12 && c === 12) || (r === 11 && c === 11) || (r === 13 && c === 1) || (r === 12 && c === 2) ||
-        (r === 11 && c === 3) || (r === 1 && c === 13) || (r === 2 && c === 12) || (r === 3 && c === 11)
-      ) {
-        cell.classList.add("double-equation");
-      }
-      if (
-        (r === 0 && c === 0) || (r === 0 && c === 7) || (r === 0 && c === 14) || (r === 7 && c === 0) ||
-        (r === 7 && c === 14) || (r === 14 && c === 0) || (r === 14 && c === 7) || (r === 14 && c === 14)
-      ) {
-        cell.classList.add("triple-equation");
-      }
+    });
+    shuffleArray(tileBag);
+  }
 
-      // cell drop & click
-      cell.addEventListener("dragover", e => e.preventDefault());
-      cell.addEventListener("drop", e => {
-        const tileId = e.dataTransfer.getData("text");
-        const tile = document.getElementById(tileId);
-        if (tile && cell.children.length === 0) {
-          cell.appendChild(tile);
-          fitTileToCell(tile);
-        }
+  function shuffleArray(arr){
+    for(let i=arr.length-1;i>0;i--){
+      const j=Math.floor(Math.random()*(i+1));
+      [arr[i],arr[j]]=[arr[j],arr[i]];
+    }
+  }
+
+  function drawTiles(num){
+    const drawn=[];
+    for(let i=0;i<num;i++){
+      if(tileBag.length===0) break;
+      drawn.push(tileBag.pop());
+    }
+    return drawn;
+  }
+
+  function refillRack(){
+    while(rack.length<RACK_SIZE){
+      const newTiles = drawTiles(RACK_SIZE-rack.length);
+      rack.push(...newTiles);
+    }
+    renderRack();
+  }
+
+  // -----------------------------
+  // Wildcard selection
+  // -----------------------------
+  function resolveWildcard(tile) {
+      return new Promise((resolve) => {
+    const wildModal = document.getElementById('wildModal');
+    const wildChoices = document.getElementById('wildChoices');
+    const wildTitle = document.getElementById('wildTitle');
+
+    let choices = [];
+    if (tile.value === '+/-') {
+      choices = ['+','-'];
+      wildTitle.textContent = "เลือกแทน + หรือ -";
+    } else if (tile.value === '×/÷') {
+      choices = ['×','÷'];
+      wildTitle.textContent = "เลือกแทน × หรือ ÷";
+    } else if (tile.value === '?') {
+      choices = [...Array(21).keys()].map(n=>String(n)).concat(['+','-','×','÷','=']);
+      wildTitle.textContent = "เลือกแทน 0–20 หรือเครื่องหมาย";
+    }
+
+    wildChoices.innerHTML = '';
+    choices.forEach(ch => {
+      const div = document.createElement('div');
+      div.className = 'swap-item';
+      div.style.color = "#fff";
+      div.textContent = ch;
+      div.addEventListener('click', ()=>{
+        wildModal.style.display='none';
+        resolve(ch);
       });
-      cell.addEventListener("click", () => {
-        if (selectedTile) {
-          if (cell.children.length === 0) {
-            cell.appendChild(selectedTile);
-            fitTileToCell(selectedTile);
-            unhighlight(selectedTile);   // ลบ highlight ทิ้ง
-            selectedTile = null;         // ✅ reset state หลังวาง
+      wildChoices.appendChild(div);
+    });
+
+    document.getElementById('wildCancel').onclick = ()=>{
+      wildModal.style.display='none';
+      resolve(null);
+    };
+
+    wildModal.style.display='flex';
+  });
+  }
+
+  // -----------------------------
+  // Board & rack rendering
+  // -----------------------------
+  function init(){
+    generateTileBag();
+    rack = drawTiles(RACK_SIZE);
+    renderBoard();
+    renderRack();
+    attachControls();
+    logMsg('ระบบ: เกมเริ่มต้น — เป็นเทิร์นคุณ');
+  }
+
+  function renderBoard(){
+    boardEl.innerHTML='';
+    for(let r=0;r<BOARD_SIZE;r++){
+      for(let c=0;c<BOARD_SIZE;c++){
+        const cell=document.createElement('div');
+        cell.className='cell';
+        cell.dataset.r=r; cell.dataset.c=c;
+        if (
+          (r===0 && c===3)||(r===0 && c===11)||(r===2 && c===6)||(r===2 && c===8)||
+          (r===3 && c===0)||(r===3 && c===14)||(r===6 && c===3)||(r===6 && c===6)||
+          (r===6 && c===8)||(r===6 && c===12)||(r===7 && c===4)||(r===7 && c===11)||
+          (r===8 && c===3)||(r===8 && c===6)||(r===8 && c===8)||(r===8 && c===12)||
+          (r===11 && c===7)||(r===11 && c===0)||(r===11 && c===14)||(r===12 && c===6)||
+          (r===12 && c===8)||(r===14 && c===3)||(r===14 && c===11)
+        ) cell.classList.add('double-pawn');
+
+        if (
+          (r===1 && c===5)||(r===1 && c===9)||(r===13 && c===5)||(r===13 && c===9)||
+          (r===4 && c===4)||(r===7 && c===7)||(r===4 && c===10)||(r===5 && c===1)||
+          (r===5 && c===5)||(r===5 && c===9)||(r===5 && c===13)||(r===10 && c===4)||
+          (r===10 && c===10)||(r===9 && c===1)||(r===9 && c===5)||(r===9 && c===9)||(r===9 && c===13)
+        ) cell.classList.add('triple-pawn');
+
+        if (
+          (r===1 && c===1)||(r===2 && c===2)||(r===3 && c===3)||(r===13 && c===13)||
+          (r===12 && c===12)||(r===11 && c===11)||(r===13 && c===1)||(r===12 && c===2)||
+          (r===11 && c===3)||(r===1 && c===13)||(r===2 && c===12)||(r===3 && c===11)
+        ) cell.classList.add('double-equation');
+
+        if (
+          (r===0 && c===0)||(r===0 && c===7)||(r===0 && c===14)||(r===7 && c===0)||
+          (r===7 && c===14)||(r===14 && c===0)||(r===14 && c===7)||(r===14 && c===14)
+        ) cell.classList.add('triple-equation');
+        const key = r+','+c;
+        const tile = board[r][c];
+        if(tile){
+          cell.textContent = tile.value;
+          if(tile.locked) cell.classList.add('locked');
+          else if(placingTiles.some(p=>p.r===r && p.c===c)){
+            cell.style.background='#ffffff'; cell.style.color='#0b2130';
           }
+        } else { cell.classList.add('empty'); }
+
+        cell.addEventListener('click', onCellClick);
+        cell.addEventListener('dragover', e=>e.preventDefault());
+        cell.addEventListener('drop', onCellDrop);
+        boardEl.appendChild(cell);
+      }
+    }
+  }
+
+  function renderRack(){
+    rackEl.innerHTML='';
+    rack.forEach((t,i)=>{
+      const d=document.createElement('div');
+      d.className='tile'; d.draggable=true; d.textContent=t.value;
+      d.dataset.index=i;
+      d.addEventListener('dragstart', e=>onDragStartRack(e,i));
+      d.addEventListener('click', ()=>{
+        selectedRackIndex=i; highlightSelectedRack();
+      });
+      rackEl.appendChild(d);
+    });
+    highlightSelectedRack();
+  }
+
+  function highlightSelectedRack(){
+    Array.from(rackEl.children).forEach((el,idx)=>{
+      el.style.outline=(idx===selectedRackIndex)?'3px solid rgba(86,182,194,0.35)':'none';
+    });
+  }
+
+  // -----------------------------
+  // Drag & click handlers
+  // -----------------------------
+  function onDragStartRack(e,index){
+    e.dataTransfer.setData('text/plain', JSON.stringify({from:'rack',index}));
+    selectedRackIndex=index; highlightSelectedRack();
+  }
+
+  function onCellDrop(e){
+    e.preventDefault();
+    const data=JSON.parse(e.dataTransfer.getData('text/plain'));
+    const r=Number(this.dataset.r); const c=Number(this.dataset.c);
+    if(data.from==='rack'){ placeTileFromRack(data.index,r,c); }
+  }
+
+  function onCellClick(e){
+    const r=Number(this.dataset.r); const c=Number(this.dataset.c);
+    const tile=board[r][c];
+    if(tile && !tile.locked){ pullTileToRack(r,c); return; }
+    if(selectedRackIndex!==null){ placeTileFromRack(selectedRackIndex,r,c); selectedRackIndex=null; highlightSelectedRack(); }
+  }
+
+  function placeTileFromRack(rackIndex,r,c){
+    if(board[r][c]){ logMsg('ตำแหน่งไม่ว่าง'); return; }
+    const tile=rack[rackIndex];
+    board[r][c]={...tile, locked:false};
+    placingTiles.push({r,c,value:tile.value,id:tile.id});
+    rack.splice(rackIndex,1);
+    renderBoard(); renderRack();
+  }
+
+  function pullTileToRack(r,c){
+    const tile=board[r][c]; if(!tile || tile.locked) return;
+    board[r][c]=null;
+    placingTiles=placingTiles.filter(p=>!(p.r===r && p.c===c));
+    rack.push({id:tile.id,value:tile.value,score:tile.score,wildcard:tile.wildcard});
+    renderBoard(); renderRack();
+  }
+
+  // -----------------------------
+  // Controls
+  // -----------------------------
+  function attachControls(){
+    document.getElementById('btn-pass').addEventListener('click', ()=>{ passTurn(); });
+    document.getElementById('btn-swap').addEventListener('click', ()=>{ openSwapModal(); });
+    document.getElementById('btn-pull').addEventListener('click', ()=>{ pullAllPlacedBack(); });
+    document.getElementById('btn-submit').addEventListener('click', ()=>{ submitTurn(); });
+    document.getElementById('sendChat').addEventListener('click', sendChat);
+    document.getElementById('chatText').addEventListener('keydown', e=>{ if(e.key==='Enter') sendChat(); });
+    document.getElementById('closeModal').addEventListener('click', ()=>{ closeModal(); });
+    document.getElementById('doSwap').addEventListener('click', doSwap);
+  }
+
+  // -----------------------------
+  // Swap modal
+  // -----------------------------
+  let swapSelection=new Set();
+  function openSwapModal(){
+    swapSelection.clear(); // reset selection
+    const swapModal = document.getElementById('swapModal'); // ใช้ element จริง
+    const swapGrid = document.getElementById('swapChoices'); // div ภายใน swapModal
+
+    swapGrid.innerHTML='';
+    rack.forEach((t,i)=>{
+      const el=document.createElement('div'); 
+      el.className='swap-item'; 
+      el.textContent=t.value; 
+      el.dataset.i=i;
+      el.addEventListener('click', ()=>{
+        if(swapSelection.has(i)){ 
+          swapSelection.delete(i); 
+          el.style.outline='none'; 
+        } else { 
+          swapSelection.add(i); 
+          el.style.outline='3px solid rgba(86,182,194,0.35)'; 
+        }
+      });
+      swapGrid.appendChild(el);
+    });
+
+    swapModal.style.display='flex'; // เปิด modal จริง
+  }
+  function closeModal(){ modal.style.display='none'; swapSelection.clear(); }
+  document.getElementById('swapConfirm').addEventListener('click', doSwap);
+
+  function doSwap(){
+    if(swapSelection.size===0){ 
+      logMsg('เลือกอย่างน้อย 1 ตัวเพื่อเปลี่ยน'); 
+      return; 
+    }
+
+    swapSelection.forEach(i=>{
+      const newTiles = drawTiles(1);
+      if(newTiles.length > 0){ rack[i] = newTiles[0]; }
+    });
+
+    renderRack(); 
+
+    // ปิด modal หลัง swap
+    document.getElementById('swapModal').style.display = 'none';
+    swapSelection.clear();
+
+    logMsg('คุณ: เปลี่ยนตัวแล้ว');
+  }
+
+  // -----------------------------
+  // Pull back
+  // -----------------------------
+  function pullAllPlacedBack(){
+    placingTiles.forEach(p=>{
+      if(board[p.r][p.c] && !board[p.r][p.c].locked){
+        rack.push({...board[p.r][p.c]});
+        board[p.r][p.c]=null;
+      }
+    });
+    placingTiles=[];
+    renderBoard(); renderRack();
+  }
+
+  // -----------------------------
+  // Submit & validate
+  // -----------------------------
+  async function submitTurn(){
+    if(placingTiles.length===0){ 
+      logMsg('ยังไม่ได้ลงเบี้ย'); 
+      return; 
+    }
+
+    // ถ้าเป็นตาแรก ต้องครอบคลุมช่องกลาง (7,7)
+    if (lockedPositions.size === 0) {
+      const coversCenter = placingTiles.some(p => p.r === 7 && p.c === 7);
+      if (!coversCenter) {
+        logMsg('การลงครั้งแรกต้องครอบคลุมช่องกลางกระดาน');
+        return;
+      }
+    }
+
+    // ✅ resolve wildcards ก่อน (แต่ถ้าผู้เล่นยกเลิกหรือไม่เลือก ให้ revert ทุกตัวที่ถูก resolve ก่อนแล้ว return)
+    for (let p of placingTiles) {
+      let tile = board[p.r][p.c];
+      if (tile && tile.wildcard) {
+        const choice = await resolveWildcard(tile);
+        if (!choice) {
+          // ยกเลิก/ไม่เลือก — คืนค่าทุก wildcard ที่ถูก resolve แล้ว
+          revertResolvedWildcards();
+          logMsg('ยังไม่ได้เลือกตัวแทน Wildcard');
+          return;
+        }
+        tile.originalValue = tile.value; // เก็บค่าเดิมไว้เพื่อ revert ได้
+        tile.value = choice;
+        tile.wildcard = false;
+        tile.resolved = true;
+      }
+    }
+
+    // สร้างสายหลัก (สำหรับตรวจ)
+    const lineStr = buildLineString();
+
+    // หากไม่ได้วางในแนวเดียวกัน/ไม่ติดต่อกัน -> revert wildcards แล้ว return
+    if(!arePlacedTilesConnectedAndAligned()){ 
+      revertResolvedWildcards();
+      logMsg('ต้องวางในแนวเดียวกัน และติดต่อกัน (แนวนอนหรือแนวตั้ง)'); 
+      return; 
+    }
+
+    // หากไม่ได้เชื่อมต่อกับเบี้ยล็อกเดิม -> revert แล้ว return
+    if (!isConnectedToBoard()) {
+      revertResolvedWildcards();
+      logMsg('ต้องเชื่อมต่อกับเบี้ยเดิมบนกระดาน');
+      return;
+    }
+
+    // ตรวจเงื่อนไขการจัดตัวเลข (เลขสองหลัก/เลขโดด/leading zero)
+    if (!validateNumberPlacement()) {
+      revertResolvedWildcards();
+      logMsg('การจัดวางตัวเลขไม่ถูกต้อง (เลขสองหลักห้ามติด, เลขโดดเกิน 3 หลัก, หรือศูนย์นำหน้าไม่ถูกต้อง)');
+      return;
+    }
+
+    // ตรวจสมการหลักและสมการแนวตัด — ถ้าไม่ผ่าน ให้ revert แล้ว return
+    if(!validateAllEquations(placingTiles)){
+      revertResolvedWildcards();
+      logMsg('สมการไม่ถูกต้อง (แนวหลักหรือแนวตัดผิด)');
+      return;
+    }
+
+    // สุดท้าย ตรวจ string สมการ (double-check)
+    if(validateEquationStr(lineStr)){
+      // ล็อกตำแหน่งทั้งหมด
+      placingTiles.forEach(p => { 
+        board[p.r][p.c].locked = true; 
+        lockedPositions.add(p.r+','+p.c); 
+        if (board[p.r][p.c].resolved) {
+          board[p.r][p.c].cssClass = 'resolved-wildcard';
+          // เก็บ/ลบ originalValue ถ้าต้องการเก็บประวัติก็ไม่ต้องลบ
+          delete board[p.r][p.c].originalValue;
+          board[p.r][p.c].resolved = false; // ไม่จำเป็นแต่ชัดเจน
         }
       });
 
-      board.appendChild(cell);
+      // เคลียร์ placing, re-render, refill
+      placingTiles = [];
+      renderBoard(); renderRack();
+      refillRack();
+      logMsg('ระบบ: สมการถูกต้อง — ตำแหน่งล็อกแล้ว และเติมเบี้ยเรียบร้อย');
+      passTurn();
+    } else { 
+      // เผื่อกรณี validateEquationStr ยังล้มเหลว (ความปลอดภัย) -> revert wildcards
+      revertResolvedWildcards();
+      logMsg('สมการไม่ถูกต้อง');
     }
   }
-
-  rack.addEventListener("dragover", e => e.preventDefault());
-  rack.addEventListener("drop", e => {
-    const tileId = e.dataTransfer.getData("text");
-    const tile = document.getElementById(tileId);
-    if (tile) {
-      rack.appendChild(tile);
-      resetTileStyle(tile);
-    }
-  });
-
-// ------------------- Setup tile -------------------
-function setupTile(tile, i) {
-  tile.id = "tile" + i;
-  tile.setAttribute("draggable", "true");
-
-  tile.addEventListener("dragstart", e => {
-    e.dataTransfer.setData("text", tile.id);
-  });
-
-  tile.addEventListener("click", () => {
-    // ถ้า tile เดิมถูกเลือกไปแล้วและวางไปบน board → reset ก่อน
-    if (selectedTile && selectedTile !== tile) {
-      unhighlight(selectedTile);
-      selectedTile = null;
-    }
-
-    // ถ้ายังไม่มีตัวแรก → เลือกตัวแรก
-    if (!firstTileForShift) {
-      firstTileForShift = tile;
-      highlight(tile, "blue");
-      selectedTile = tile; // เลือกเพื่อวาง
-    } else if (firstTileForShift === tile) {
-      unhighlight(tile);
-      firstTileForShift = null;
-      selectedTile = null;
-    } else {
-      // insert-shift แบบย้ายตัวแรกหลังตัวที่สอง
-      insertAfter(firstTileForShift, tile);
-      unhighlight(firstTileForShift);
-      firstTileForShift = null;
-      selectedTile = null;
-    }
-  });
-}
-
-// ------------------- Insert-shift แบบ move after -------------------
-function insertAfter(tileToMove, referenceTile) {
-  const parent = referenceTile.parentElement;
-
-  // ✅ อนุญาตเฉพาะใน rack เท่านั้น
-  if (!parent || parent.id !== "rack") return;
-
-  // ลบ tileToMove ออกจาก parent เดิม
-  const oldParent = tileToMove.parentElement;
-  oldParent.removeChild(tileToMove);
-
-  const children = Array.from(parent.children);
-  const refIndex = children.indexOf(referenceTile);
-
-  if (refIndex === -1 || refIndex === children.length - 1) {
-    parent.appendChild(tileToMove);
-  } else {
-    parent.insertBefore(tileToMove, children[refIndex + 1]);
-  }
-
-  resetTileStyle(tileToMove); // rack style
-}
-
-// ------------------- Helpers -------------------
-function resetTileStyle(tile) {
-  tile.style.width = "40px";
-  tile.style.height = "40px";
-  tile.style.position = "relative";
-  tile.style.outline = "";
-}
-function fitTileToCell(tile) {
-  tile.style.width = "100%";
-  tile.style.height = "100%";
-  tile.style.position = "relative";
-  tile.style.outline = "";
-}
-function highlight(tile, color) {
-  tile.style.outline = "2px solid " + color;
-}
-function unhighlight(tile) {
-  tile.style.outline = "";
-}
-
-// ------------------- Initial setup -------------------
-document.querySelectorAll(".tile").forEach((tile, i) => setupTile(tile, i));
-  </script>
-
-  <script>
-
-  function getTileValue(tile) {
-    // clone node แล้วลบ <small>
-    const clone = tile.cloneNode(true);
-    const small = clone.querySelector("small");
-    if (small) small.remove();
-    return clone.textContent.trim();
-  }
-
-  function getTileValue(tile) {
-  const clone = tile.cloneNode(true);
-  const small = clone.querySelector("small");
-  if (small) small.remove();
-  return clone.textContent.trim();
-}
-
-  function getBoardEquations() {
-  const size = 15;
-  const equations = [];
-
-  // อ่านแนวนอน
-  for (let r = 0; r < size; r++) {
-    let expr = [];
-    for (let c = 0; c < size; c++) {
-      const cell = board.children[r * size + c];
-      if (cell.children.length > 0) {
-        expr.push(getTileValue(cell.children[0]));
-      } else {
-        if (expr.length > 1) {   // ✅ เก็บเฉพาะสมการที่ยาวเกิน 1
-          equations.push(expr);
-        }
-        expr = [];
+  
+  function revertResolvedWildcards() {
+    // วนแยกทุกตำแหน่งที่เพิ่งวาง (placingTiles)
+    placingTiles.forEach(p => {
+      const t = board[p.r][p.c];
+      if (t && t.resolved) {
+        // คืนค่าเดิม
+        t.value = t.originalValue;
+        t.wildcard = true;
+        t.resolved = false;
+        delete t.originalValue;
       }
-    }
-    if (expr.length > 1) equations.push(expr);
+    });
+    // re-render เพื่อให้ UI แสดงผลการคืนค่า
+    renderBoard();
+    renderRack();
   }
 
-  // อ่านแนวตั้ง
-  for (let c = 0; c < size; c++) {
-    let expr = [];
-    for (let r = 0; r < size; r++) {
-      const cell = board.children[r * size + c];
-      if (cell.children.length > 0) {
-        expr.push(getTileValue(cell.children[0]));
-      } else {
-        if (expr.length > 1) {
-          equations.push(expr);
-        }
-        expr = [];
-      }
-    }
-    if (expr.length > 1) equations.push(expr);
-  }
 
-  return equations;
+  function hasLeadingZero(numStr) {
+  return numStr.length > 1 && numStr.startsWith("0");
 }
 
-  function checkEquation(exprArr) {
-  
-  if (!Array.isArray(exprArr) || exprArr.length === 0) return false;
-  
-  
-
-  // รวม token array เป็น string
-  const exprStr = exprArr.join("").replace(/\s+/g, "");
-  if (!exprStr.includes("=")) return false;
-
-  // split ตาม '=' จะได้เป็น chain
-  const parts = exprStr.split("=");
-  if (parts.length < 2) return false; // ต้องมีอย่างน้อย 1 เครื่องหมาย '='
-
-  // eval แต่ละฝั่ง
-  const values = [];
-  for (let part of parts) {
-    if (part.trim() === "") return false; // เจอสมการว่าง เช่น "2=" หรือ "=2"
-    const normalized = part.replace(/[x×]/g, "*").replace(/÷/g, "/");
-    try {
-      const val = Function('"use strict";return (' + normalized + ')')();
-      if (typeof val !== "number" || Number.isNaN(val)) return false;
-      values.push(val);
-    } catch (e) {
-      return false;
+function validateNumberPlacement() {
+  // ตรวจทั้งแนวนอนและแนวตั้ง
+  for (let r = 0; r < BOARD_SIZE; r++) {
+    let rowStr = "";
+    for (let c = 0; c < BOARD_SIZE; c++) {
+      rowStr += board[r][c] ? board[r][c].value : " ";
     }
+    if (!validateLine(rowStr)) return false;
   }
 
-  // check ทุกค่าใน chain ต้องเท่ากัน
-  const EPS = 1e-9;
-  for (let i = 1; i < values.length; i++) {
-    if (Math.abs(values[i] - values[0]) > EPS) {
-      return false;
+  for (let c = 0; c < BOARD_SIZE; c++) {
+    let colStr = "";
+    for (let r = 0; r < BOARD_SIZE; r++) {
+      colStr += board[r][c] ? board[r][c].value : " ";
+    }
+    if (!validateLine(colStr)) return false;
+  }
+
+  return true;
+}
+
+function validateLine(lineStr) {
+  // ตัดแต่ละ segment ที่เป็นตัวเลขต่อกันออกมา
+  const segments = lineStr.split(/[^0-9]/).filter(s => s.length > 0);
+
+  for (let seg of segments) {
+    const val = parseInt(seg, 10);
+
+    // ❌ ห้ามมี leading zero เช่น 01, 009, 017
+    if (hasLeadingZero(seg)) return false;
+
+    // ❌ เลขโดดห้ามเกิน 3 หลักต่อกัน
+    if (seg.length > 3 && /^[0-9]+$/.test(seg)) return false;
+
+    // ❌ เลขสองหลัก (10–20) ห้ามติดกับเลขอื่น
+    if (val >= 10 && val <= 20) {
+      if (seg.length > 2) return false; // กันเคส 101 400 ให้ผ่าน
     }
   }
   return true;
 }
+  function isConnectedToBoard() {
+    // ถ้าเป็นตาแรก (กระดานยังว่าง) ให้ผ่าน
+    if (lockedPositions.size === 0) return true;
 
-  // ---------------- ทดสอบ ----------------
-  document.querySelector(".btn.primary").addEventListener("click", () => {
-    const eqs = getBoardEquations();
-    console.log("📌 Equations on board:", eqs);
+    // เช็คทุกเบี้ยที่เพิ่งวาง
+    return placingTiles.some(p => {
+      const neighbors = [
+        [p.r - 1, p.c],
+        [p.r + 1, p.c],
+        [p.r, p.c - 1],
+        [p.r, p.c + 1]
+      ];
+      return neighbors.some(([r,c]) => {
+        if (r < 0 || r >= BOARD_SIZE || c < 0 || c >= BOARD_SIZE) return false;
+        return board[r][c] && board[r][c].locked; // มีเบี้ยล็อกอยู่ข้าง ๆ
+      });
+    });
+  }
 
-    const valid = eqs.every(eq => checkEquation(eq));
-    if (valid) {
-      alert("✅ มีสมการถูกต้องบนกระดาน");
-    } else {
-      alert("❌ ไม่มีสมการถูกต้อง");
+  function validateAllEquations(placingTiles) {
+    if (placingTiles.length === 0) return false;
+
+    // ตรวจแนวหลัก
+    const mainEq = buildLineString();
+    if (!mainEq || !validateEquationStr(mainEq)) return false;
+
+    // ตรวจสมการแนวตัดทุกเบี้ยที่วาง
+    const isRow = placingTiles.every(p => p.r === placingTiles[0].r);
+    for (let p of placingTiles) {
+      let crossEq = getEquationAt(p.r, p.c, !isRow);
+      if (crossEq.length > 1) {
+        if (!isValidEquation(crossEq)) return false;
+      }
     }
-  });
-  </script>
+    return true;
+  }
+
+  function getEquationAt(r, c, horizontal) {
+    let eq = [];
+    if (horizontal) {
+      let cc = c;
+      while (cc > 0 && board[r][cc-1]) cc--;
+      while (cc < BOARD_SIZE && board[r][cc]) {
+        eq.push(board[r][cc].value);
+        cc++;
+      }
+    } else {
+      let rr = r;
+      while (rr > 0 && board[rr-1][c]) rr--;
+      while (rr < BOARD_SIZE && board[rr][c]) {
+        eq.push(board[rr][c].value);
+        rr++;
+      }
+    }
+    return eq;
+  }
+
+  function isValidEquation(eqArray) {
+    const eqStr = eqArray.join("");
+    return validateEquationStr(eqStr);
+  }
+  
+  function arePlacedTilesConnectedAndAligned() {
+    if (placingTiles.length === 0) return false;
+
+    // ตรวจสอบแนวเดียวกัน
+    const allR = placingTiles.map(p => p.r);
+    const allC = placingTiles.map(p => p.c);
+    const sameRow = allR.every(r => r === allR[0]);
+    const sameCol = allC.every(c => c === allC[0]);
+    if (!sameRow && !sameCol) return false;
+
+    // ตรวจสอบการเชื่อมต่อกับเบี้ยล็อกเดิม
+    if (lockedPositions.size === 0) return true; // การวางชุดแรก อนุญาต
+
+    let connected = false;
+    for (let p of placingTiles) {
+        const neighbors = [
+            [p.r - 1, p.c], [p.r + 1, p.c],
+            [p.r, p.c - 1], [p.r, p.c + 1]
+        ];
+        for (let [nr, nc] of neighbors) {
+            if (nr >= 0 && nr < BOARD_SIZE && nc >= 0 && nc < BOARD_SIZE) {
+                if (board[nr][nc] && board[nr][nc].locked) {
+                    connected = true;
+                    break;
+                }
+            }
+        }
+        if (connected) break;
+    }
+
+    return connected;
+}
+
+  function buildLineString(){
+    if(placingTiles.length===0) return null;
+    const sameRow=placingTiles.every(p=>p.r===placingTiles[0].r);
+    const sameCol=placingTiles.every(p=>p.c===placingTiles[0].c);
+    if(!sameRow && !sameCol) return null;
+
+    if(sameRow){
+      const r=placingTiles[0].r;
+      let left=Math.min(...placingTiles.map(p=>p.c)), right=Math.max(...placingTiles.map(p=>p.c));
+      while(left-1>=0 && board[r][left-1]) left--;
+      while(right+1<BOARD_SIZE && board[r][right+1]) right++;
+      let s=''; for(let c=left;c<=right;c++) s+=board[r][c]?board[r][c].value:'';
+      return s;
+    }
+
+    if(sameCol){
+      const c=placingTiles[0].c;
+      let top=Math.min(...placingTiles.map(p=>p.r)), bottom=Math.max(...placingTiles.map(p=>p.r));
+      while(top-1>=0 && board[top-1][c]) top--;
+      while(bottom+1<BOARD_SIZE && board[bottom+1][c]) bottom++;
+      let s=''; for(let r=top;r<=bottom;r++) s+=board[r][c]?board[r][c].value:'';
+      return s;
+    }
+
+    return null;
+  }
+
+  function validateEquationStr(str) {
+    if (!str.includes('=')) return false;
+
+    // แยกทุกฝั่งของ "="
+    const parts = str.split('=').map(s => s.trim());
+    if (parts.some(p => p.length === 0)) return false; // ห้ามว่างเปล่า
+
+    try {
+      const values = parts.map((expr, idx) => {
+        // แปลง × ÷
+        expr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+
+        // ❌ ตรวจ operator ซ้อนกัน (เช่น ++, --, **, //)
+        if (/[\+\*\/]{2,}/.test(expr) || /--{2,}/.test(expr)) {
+          throw new Error("Invalid operator sequence");
+        }
+
+        // ✅ ฝั่งแรกอนุญาตเลขติดลบด้วย
+        // ✅ ฝั่งถัดไปก็อนุญาตเลขติดลบ
+        if (!/^-?\d+([+\-*/]-?\d+)*$/.test(expr)) {
+          throw new Error("Invalid expression format: " + expr);
+        }
+
+        return evaluateExpression(expr);
+      });
+
+      // เทียบทุกค่าต้องเท่ากันหมด
+      const first = values[0];
+      return values.every(v => Math.abs(v - first) < 1e-9);
+    } catch {
+      return false;
+    }
+  }
+
+  function evaluateExpression(expr) {
+  // แปลงเครื่องหมายคูณ/หาร
+  expr = expr.replace(/×/g, '*').replace(/÷/g, '/');
+
+  // tokenize
+  const tokens = expr.match(/\d+|[+\-*/]/g);
+  if (!tokens) return null;
+
+  const stack = [];
+  let i = 0;
+
+  // ✅ handle unary minus: ถ้าเจอ "-" ที่อยู่ตำแหน่งแรก หรือหลัง operator
+  while (i < tokens.length) {
+    let t = tokens[i];
+
+    if (t === '-' && (i === 0 || ['+','-','*','/'].includes(tokens[i-1]))) {
+      // unary minus → รวมกับตัวเลขถัดไป
+      const next = Number(tokens[++i]);
+      stack.push(-next);
+    } else if (t === '*' || t === '/') {
+      const prev = stack.pop();
+      const next = Number(tokens[++i]);
+      if (t === '*') stack.push(prev * next);
+      else {
+        if (next === 0) return null; // ห้ามหารศูนย์
+        stack.push(prev / next);
+      }
+    } else if (t === '+' || t === '-') {
+      stack.push(t);
+    } else {
+      stack.push(Number(t));
+    }
+    i++;
+  }
+
+  // รวมผลลัพธ์
+  let res = stack[0];
+  i = 1;
+  while (i < stack.length) {
+    const op = stack[i++];
+    const val = stack[i++];
+    if (op === '+') res += val;
+    else res -= val;
+  }
+  return res;
+}
 
 
+  // -----------------------------
+  // Turn & chat
+  // -----------------------------
+  // เปิด modal
+  document.getElementById("wildModal").style.display = "flex";
 
+  // ปิด modal
+  document.getElementById("wildModal").style.display = "none";
+  function passTurn(){ isYourTurn=!isYourTurn; document.getElementById('turn-label').textContent=isYourTurn?'คุณ':'คู่ต่อสู้'; logMsg(isYourTurn?'ระบบ: เป็นเทิร์นคุณ':'ระบบ: คู่ต่อสู้ผ่าน'); }
+  function logMsg(txt){ const d=document.createElement('div'); d.className='msg'; d.textContent=txt; messagesEl.appendChild(d); messagesEl.scrollTop=messagesEl.scrollHeight; }
+  function sendChat(){ const t=document.getElementById('chatText'); if(!t.value) return; logMsg('คุณ: '+t.value); t.value=''; }
+
+  // Start game
+  init();
+</script>
 </body>
 </html>
